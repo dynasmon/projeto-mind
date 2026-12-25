@@ -17,6 +17,7 @@ var _rate := [1.0, 1.0]
 var _attack_clock := 0.0
 var _busy := 0.0                         ## tempo restante de um clipe "solto" (pouso, pulo duplo)
 var _idle_time := 0.0
+var _react := false                      ## tocando reacao a um golpe
 var _spin := 0.0
 var _spin_time := 0.0
 var _spin_len := 0.0
@@ -33,12 +34,14 @@ func play(clip: StringName, blend := 0.15, speed := 1.0, from := -1.0, to := -1.
 
 func one_shot(clip: StringName, blend: float, speed: float, from: float, to: float, hold := -1.0) -> void:
 	_phase = 0
+	_react = false
 	play(clip, blend, speed, from, to)
 	visual.anim.seek(from, false)
 	_busy = hold if hold >= 0.0 else (to - from) / speed
 
 func attack(a: AttackData, hit_delay: float) -> void:
 	_attack = a
+	_react = false
 	_phase = 1
 	_attack_clock = 0.0
 	_busy = 0.0
@@ -55,8 +58,12 @@ func attack(a: AttackData, hit_delay: float) -> void:
 func attacking() -> bool:
 	return _phase != 0
 
+func reacting() -> bool:
+	return _react and _busy > 0.0
+
 func cancel() -> void:
 	_phase = 0
+	_react = false
 	_busy = 0.0
 	_spin_len = 0.0
 	visual.rotation.y = PI
@@ -77,7 +84,7 @@ func update(delta: float) -> void:
 	if _busy > 0.0:
 		_busy -= delta
 		if current in [&"idle_shakeoff", &"idle_foldarms", &"idle_subtle"] and (player.wants_to_move or player.state != Player.State.GROUND or player.combat.aiming()): _busy = 0.0
-		if player.wants_to_move and player.is_on_floor() and _busy > 0.0 and current in [&"jump_land", &"land_three_point"]: _busy = 0.0
+		if player.wants_to_move and player.is_on_floor() and _busy > 0.0 and current in [&"jump_land", &"land_three_point", &"hit_chest", &"hit_head"]: _busy = 0.0
 		if _busy > 0.0: return
 	_locomotion()
 
@@ -153,6 +160,22 @@ func on_wall_jump() -> void:
 	one_shot(&"backflip", 0.05, 2.4, 0.72, 1.62)
 
 func on_land(impact: float) -> void:
-	if _phase != 0: return
+	if _phase != 0 or _react or not player.alive: return
 	if impact > 15.5: one_shot(&"land_three_point", 0.06, 1.25, 0.50, 1.40)
 	elif impact > 4.0: one_shot(&"jump_land", 0.05, 1.5, 0.14, 0.95)
+
+# --- golpes recebidos -----------------------------------------------------------------
+## Um golpe forte derruba e levanta; um leve so' aparece se o corpo nao estiver ocupado atacando.
+func on_hurt(strong: bool) -> void:
+	if strong:
+		cancel()
+		one_shot(&"hit_knockback", 0.05, 1.12, 0.0, 0.82)
+		_react = true
+	elif _phase == 0 and not reacting():
+		one_shot([&"hit_chest", &"hit_head"][randi() % 2], 0.05, 1.25, 0.0, 0.34)
+		_react = true
+
+func on_death() -> void:
+	cancel()
+	one_shot(&"death_b", 0.08, 1.05, 0.15, 2.45, 1e6)
+	_react = true

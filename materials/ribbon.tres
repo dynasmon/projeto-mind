@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/ribbon.gdshader" id="1_2vkgq"]
+[ext_resource type="Texture2D" path="res://assets/fx/noise.png" id="2_wqghr"]
+
+[resource]
+resource_name = "ribbon"
+render_priority = 0
+shader = ExtResource("1_2vkgq")
+shader_parameter/noise_tex = ExtResource("2_wqghr")
+shader_parameter/energy = null

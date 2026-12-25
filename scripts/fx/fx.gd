@@ -290,15 +290,15 @@ func crescent(pos: Vector3, yaw: float, tilt: float, radius: float, color: Color
 		m.set_instance_shader_parameter(&"life", 1.0 - k)
 		m.set_instance_shader_parameter(&"sweep", clampf(k * 5.0, 0.001, 1.0) if reveal else 0.0))
 
-func impact(point: Vector3, dir: Vector3, kind: StringName) -> void:
-	var c: Color = COLORS.get(kind, COLORS[&""])
+func impact(point: Vector3, dir: Vector3, kind: StringName, straw := true, tint := Color.TRANSPARENT) -> void:
+	var c: Color = tint if tint.a > 0.0 else COLORS.get(kind, COLORS[&""])
 	var heavy := kind in [&"heavy", &"starter"]
 	_sprite("fx_impact", point, c, 0.35, 1.9 if heavy else (0.75 if kind == &"gun" else 1.25), 0.16 if heavy else 0.12)
 	_sprite("fx_flare", point, c, 0.9 if heavy else 0.5, 2.4 if heavy else (0.8 if kind == &"gun" else 1.5), 0.14)
 	if kind != &"gun": _sprite("fx_ring", point, c, 0.2, 2.1 if heavy else 1.3, 0.24, 1.4)
 	_burst("sparks", point, (dir + Vector3(0, 0.45, 0)), c, 1.0 if heavy else (0.35 if kind == &"gun" else 0.6))
-	_burst("straw", point, dir + Vector3(0, 0.7, 0), Color(0.62, 0.47, 0.22), 1.0 if heavy else (0.3 if kind == &"gun" else 0.55))
-	if heavy: _burst("smoke", point, dir, Color(0.75, 0.68, 0.58), 0.7)
+	if straw: _burst("straw", point, dir + Vector3(0, 0.7, 0), Color(0.62, 0.47, 0.22), 1.0 if heavy else (0.3 if kind == &"gun" else 0.55))
+	if heavy and straw: _burst("smoke", point, dir, Color(0.75, 0.68, 0.58), 0.7)
 	light(point - dir * 0.3, c, 5.0 if heavy else 2.5, 6.0 if heavy else 4.0, 0.16)
 
 func ground_slam(pos: Vector3, color: Color, power := 1.0) -> void:
@@ -393,8 +393,8 @@ func _tick_waves(delta: float) -> void:
 			w.tick = 0.05
 			_burst("sparks", Vector3(w.pos.x, 0.05, w.pos.z), Vector3.UP - (w.v as Vector3) * 0.03, w.a.color, 0.5)
 		var c: Combat = w.combat
-		for t: Dummy in get_tree().get_nodes_in_group("alvos"):
-			if not t.alive or t in w.hit: continue
+		for t in c.targets():
+			if t in w.hit: continue
 			if (w.pos as Vector3).distance_to(t.global_position + Vector3(0, 1.15 + t.height, 0)) <= 1.7 + t.radius:
 				w.hit.append(t)
 				# dano fixo no original: a onda nao escala com a arma
@@ -419,6 +419,13 @@ func dummy_landed(pos: Vector3, strength: float) -> void:
 	_burst("straw", pos + Vector3(0, 0.4, 0), Vector3.UP, Color(0.62, 0.47, 0.22), strength * 0.5)
 	Sfx.play(&"dummy_land", pos, linear_to_db(0.4 + 0.6 * strength))
 
+## Corpo de inimigo batendo no chao depois de voar.
+func body_fell(pos: Vector3, strength: float, big: bool) -> void:
+	_burst("smoke", Vector3(pos.x, pos.y + 0.1, pos.z), Vector3.UP, Color(0.5, 0.5, 0.54), strength * (1.0 if big else 0.6))
+	_burst("drops", Vector3(pos.x, pos.y + 0.03, pos.z), Vector3.UP, Color.WHITE, strength)
+	_sprite("fx_ring", pos + Vector3(0, 0.03, 0), Color(0.5, 0.6, 0.8, 0.5), 0.3, 2.4 if big else 1.5, 0.35, 1.3, true)
+	Sfx.play(&"body_fall_big" if big else &"body_fall", pos, linear_to_db(0.4 + 0.6 * strength))
+
 func embers(pos: Vector3) -> void:
 	_burst("embers", pos, Vector3.FORWARD, Color(1, 0.6, 0.3))
 	light(pos, Color(1.0, 0.4, 0.15), 2.4, 4.5, 0.5)
@@ -434,7 +441,7 @@ func build_ghosts(p: Player) -> void:
 	for g in _ghosts: (g.root as Node).queue_free()
 	_ghosts.clear()
 	var mat: Material = load("res://materials/ghost.tres")
-	for i in 5:
+	for i in 7:
 		var r := Node3D.new()
 		r.name = "Fantasma%d" % i
 		r.visible = false
@@ -452,14 +459,17 @@ func build_ghosts(p: Player) -> void:
 		_ghosts.append({"root": r, "sk": sk, "meshes": ms})
 	if p == null: return
 
-func afterimage(p: Player, color := Color("6ea8ff"), dur := 0.26) -> void:
+func afterimage(p: Player, color := Color("6ea8ff"), dur := 0.26) -> void: phantom(p, p.visual.global_transform, color, dur)
+
+## Pos-imagem em qualquer lugar da praca, com a pose atual do heroi.
+func phantom(p: Player, at: Transform3D, color: Color, dur: float) -> void:
 	if _ghosts.is_empty(): build_ghosts(p)
 	_ghost_i = (_ghost_i + 1) % _ghosts.size()
 	var g := _ghosts[_ghost_i]
 	var r: Node3D = g.root
 	var sk: Skeleton3D = g.sk
 	var src := p.visual.skeleton
-	r.global_transform = p.visual.global_transform
+	r.global_transform = at
 	for b in src.get_bone_count():
 		sk.set_bone_pose_position(b, src.get_bone_pose_position(b))
 		sk.set_bone_pose_rotation(b, src.get_bone_pose_rotation(b))

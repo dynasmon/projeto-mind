@@ -128,6 +128,8 @@ trail_width = 1.4
 [resource]
 script = ExtResource("2_heicy")
 id = &"sword_heavy"
+kind_label = "Pesada"
+bars = PackedFloat32Array()
 display_name = "Espada Pesada"
 description = "Colosso de aço negro acorrentado. Lento, mas todo golpe é pesado e lança os alvos mais alto."
 mesh_name = "sword_heavy"

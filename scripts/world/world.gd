@@ -16,6 +16,13 @@ const SPLASH_MAX := 1400
 		wetness = v
 		RenderingServer.global_shader_parameter_set(&"g_wetness", v)
 
+## Especial do mago: 0 noite normal, 1 a lua se apaga e so' o eclipse ilumina.
+var eclipse := 0.0:
+	set(v):
+		if is_equal_approx(v, eclipse): return
+		eclipse = v
+		_apply_flash(_bolt)
+
 var env: Environment
 var flash_scale := 1.0           ## reduzido pela opcao de acessibilidade
 var _bolt := 0.0                 ## energia atual do relampago
@@ -64,8 +71,8 @@ func strike() -> void:
 
 func _apply_flash(v: float) -> void:
 	RenderingServer.global_shader_parameter_set(&"g_flash", v)
-	moon.light_energy = _moon_energy * (1.0 + v * 2.2)
-	env.ambient_light_energy = _ambient * (1.0 + v * 1.7)      # clareia tambem os reflexos do chao molhado
+	moon.light_energy = _moon_energy * (1.0 + v * 2.2) * (1.0 - 0.80 * eclipse)
+	env.ambient_light_energy = _ambient * (1.0 + v * 1.7) * (1.0 - 0.55 * eclipse)      # clareia tambem os reflexos do chao molhado
 
 ## Preenche um MultiMesh com numeros aleatorios; todo o movimento acontece no shader.
 func _fill(node: MultiMeshInstance3D, count: int, seed_value: int) -> void:

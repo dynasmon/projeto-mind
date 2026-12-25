@@ -1,0 +1,152 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_attack.gd" id="1_o3xjk"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_data.gd" id="2_yd8ta"]
+
+[sub_resource type="Resource" id="Resource_0kcqt"]
+script = ExtResource("1_o3xjk")
+id = &"terremoto"
+clip = &"slam"
+t_from = 0.12
+t_peak = 0.5
+t_hit = 0.785
+t_to = 1.5
+windup = 1.2
+recover = 1.05
+max_range = 4.8
+cooldown = 4.5
+weight = 1.6
+damage = 30
+kind = &"heavy"
+push = 9.0
+lunge = 1.2
+area = 3.0
+area_at = 3.3
+extra_hits = PackedFloat32Array()
+armor = true
+shockwave = true
+
+[sub_resource type="Resource" id="Resource_ytjqs"]
+script = ExtResource("1_o3xjk")
+id = &"varrer"
+clip = &"sweep"
+t_from = 0.12
+t_peak = 0.38
+t_hit = 0.59
+t_to = 1.3
+windup = 0.92
+recover = 0.75
+max_range = 4.2
+cooldown = 2.6
+weight = 1.4
+damage = 22
+reach = 3.8
+arc = 105.0
+push = 7.5
+lunge = 1.0
+extra_hits = PackedFloat32Array()
+armor = true
+
+[sub_resource type="Resource" id="Resource_cbl1b"]
+script = ExtResource("1_o3xjk")
+id = &"fender"
+clip = &"cleave"
+t_from = 0.26
+t_peak = 0.41
+t_hit = 0.545
+t_to = 1.45
+windup = 1.0
+recover = 0.9
+max_range = 4.4
+cooldown = 3.6
+weight = 1.2
+damage = 26
+kind = &"heavy"
+reach = 4.1
+arc = 68.0
+push = 8.0
+lunge = 1.0
+extra_hits = PackedFloat32Array()
+armor = true
+
+[sub_resource type="Resource" id="Resource_07bas"]
+script = ExtResource("1_o3xjk")
+id = &"salto"
+clip = &"leap"
+t_from = 0.16
+t_peak = 0.5
+t_hit = 1.3
+t_to = 1.95
+windup = 1.28
+recover = 0.95
+min_range = 5.0
+max_range = 12.0
+cooldown = 7.0
+weight = 1.8
+damage = 28
+kind = &"heavy"
+push = 9.0
+lunge = 9.4
+lunge_from = 0.57
+lunge_to = 1.12
+aim_up = -18.0
+area = 3.2
+area_at = 2.6
+extra_hits = PackedFloat32Array()
+armor = true
+shockwave = true
+
+[sub_resource type="Resource" id="Resource_18j5k"]
+script = ExtResource("1_o3xjk")
+id = &"rugido"
+clip = &"roar"
+t_from = 0.3
+t_peak = 1.05
+t_hit = 1.6
+t_to = 3.3
+windup = 1.1
+recover = 0.9
+max_range = 16.0
+cooldown = 20.0
+weight = 0.9
+damage = 0
+extra_hits = PackedFloat32Array()
+summon = 3
+armor = true
+
+[resource]
+script = ExtResource("2_yd8ta")
+id = &"ork_chefe"
+display_name = "Ork"
+role = "Senhor da Guerra"
+threat = 3
+model = "ork_chefe"
+anims = "orc_anims"
+scale = 1.55
+tip_r = Vector3(-0.012, 1.5560001, 0.09)
+tint = Color(0.7, 0.74, 0.78, 1)
+paint = 0.6
+eye_color = Color(1, 0.10980392, 0.10980392, 1)
+max_hp = 1900
+radius = 1.05
+tall = 3.0
+girth = 0.58
+weight = 0.1
+poise = 320.0
+stagger_time = 1.1
+speed = 3.6
+accel = 5.0
+turn_rate = 3.4
+keep_max = 2.6
+wait_radius = 5.0
+walk_speed = 1.1
+run_clip = &"polearm_run"
+run_speed = 5.8
+cheer_clip = &"roar"
+attacks = Array[ExtResource("1_o3xjk")]([SubResource("Resource_0kcqt"), SubResource("Resource_ytjqs"), SubResource("Resource_cbl1b"), SubResource("Resource_07bas"), SubResource("Resource_18j5k")])
+patience = Vector2(0.4, 1.1)
+enrage_at = 0.5
+cost = 12
+essence = 45.0
+voice = &"ork"
+step = &"ork_step"

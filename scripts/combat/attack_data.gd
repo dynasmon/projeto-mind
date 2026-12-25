@@ -26,3 +26,11 @@ extends Resource
 @export var crescent := false             ## arco extra de energia
 @export var crescent_tilt := 0.0          ## graus; o arco corre da direita para a esquerda, somar 180 o inverte
 @export var crescent_scale := 1.0
+@export_group("Magia")
+@export var spell: StringName              ## regra e efeito da magia (scripts/combat/mage.gd)
+@export var display_name := ""
+@export var icon := ""
+@export var cooldown := 0.0
+@export var radius := 0.0                  ## alcance da area (m)
+@export var reach := 0.0                   ## ate' onde a magia vai (m)
+@export var count := 1                     ## projeteis, pilares, luas...

@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/ground_mark.gdshader" id="1_6h7wq"]
+[ext_resource type="Texture2D" path="res://assets/fx/noise.png" id="2_3on8o"]
+
+[resource]
+resource_name = "ground_mark"
+render_priority = 0
+shader = ExtResource("1_6h7wq")
+shader_parameter/noise_tex = ExtResource("2_3on8o")

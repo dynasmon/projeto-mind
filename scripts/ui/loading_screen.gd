@@ -3,11 +3,18 @@ extends Control
 
 const TIPS := [
 	"Esquiva seguida de golpe dispara o Iniciador, que lança o alvo e já conta como primeiro passo do combo.",
-	"Alternar golpes, pistolas e habilidades sobe o estilo mais rápido do que repetir o mesmo ataque.",
-	"Alvos no ar rendem 30% mais estilo. Ascensão, tiros e Onda Carmesim mantêm o boneco flutuando.",
-	"Corra na direção de uma fachada e pule: dá para agarrar a parede e saltar de volta.",
-	"Golpes no ar seguram a queda por um instante.",
-	"A Onda Carmesim atravessa todos os bonecos da linha.",
+	"Alternar golpes, tiros e habilidades sobe o estilo mais rápido do que repetir o mesmo ataque.",
+	"Alvos no ar rendem 30% mais estilo. Mantenha-os flutuando.",
+	"Esquivar no último instante atravessa o golpe, rende estilo e enche o Especial.",
+	"O círculo vermelho no chão se enche até a hora da pancada. Saia dele antes de fechar.",
+	"A onda de choque do Senhor da Guerra corre rente ao chão: pule.",
+	"O Xamã foge de perto e amaldiçoa de longe. Derrube-o primeiro.",
+	"Um golpe forte derrubou você? A esquiva levanta o personagem mais cedo.",
+	"Cada golpe rende pontos de combo. Com 100, o Especial está pronto.",
+	"No arsenal você troca de classe: o Guerreiro luta colado, o Mago limpa grupos de longe.",
+	"O Anel da Rosa devolve parte do dano como vida. A Manopla da Tempestade absorve parte dos golpes.",
+	"Enquanto giram, as luas da Órbita Lunar seguram parte dos golpes.",
+	"O Sol Negro junta os inimigos no mesmo ponto. Guarde a Chuva de Vitrais para logo depois.",
 ]
 var _bar := 0.0
 var _shown := 0.0

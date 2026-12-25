@@ -120,6 +120,8 @@ trail_width = 1.4
 [resource]
 script = ExtResource("2_y2w58")
 id = &"sword_2m"
+kind_label = "Duas mãos"
+bars = PackedFloat32Array()
 display_name = "Espada 2M"
 description = "Montante de duas mãos com runas carmesim. Equilíbrio entre alcance, peso e velocidade."
 mesh_name = "sword_2m"

@@ -5,7 +5,10 @@ extends EditorScenePostImport
 
 const LOOPS := ["idle_a", "idle_subtle", "idle_sword", "idle_foldarms", "walk", "walk_relaxed", "walk_backwards", "strafe_left", "strafe_right", "jog", "sprint", "run_anime",
 	"crouch_idle", "crouch_walk", "jump_air", "ninjajump_idle", "freefall", "wall_run", "ledge_hang", "climb_wall", "slide", "polearm_idle", "polearm_run", "one_hand_weapon_idle",
-	"staff_spin", "pistol_aim_neutral", "pistol_idle", "pistol_idle_aim", "pistol_walk"]
+	"staff_spin", "cast_hold", "grasp_hold", "levitate", "claw_idle", "charge_up", "pistol_aim_neutral", "pistol_idle", "pistol_idle_aim", "pistol_walk"]
+
+## Clipes repetidos dos inimigos (assets/monsters/*_anims.glb).
+const MONSTER_LOOPS := ["idle", "guard", "walk", "jog", "run", "charge", "frenzy", "dart", "sneak", "polearm_run", "spear_idle", "spear_run", "strafe_left", "strafe_right", "walk_backwards", "channel", "dizzy", "power"]
 
 ## Clipes com deslocamento proprio: quem move o corpo e' o jogo, entao o quadril fica no lugar.
 ## [y minimo, y maximo, altura maxima, correcao de y] no espaco do osso raiz (-y = frente, z = cima)
@@ -72,7 +75,7 @@ func _walk(n: Node) -> void:
 		for a in n.get_animation_list():
 			var an: Animation = n.get_animation(a)
 			if IN_PLACE.has(String(a)): _in_place(an, IN_PLACE[String(a)])
-			an.loop_mode = Animation.LOOP_LINEAR if String(a) in LOOPS else Animation.LOOP_NONE
+			an.loop_mode = Animation.LOOP_LINEAR if String(a) in (MONSTER_LOOPS if get_source_file().contains("/monsters/") else LOOPS) else Animation.LOOP_NONE
 		if n.has_animation("two_handed_overhead_slam"):
 			var sk := n.get_parent().find_children("*", "Skeleton3D", true, false)
 			if not sk.is_empty(): n.get_animation_library("").add_animation("idle_two_hand", _breathing_idle(n.get_animation("two_handed_overhead_slam"), sk[0]))

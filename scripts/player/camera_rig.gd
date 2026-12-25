@@ -27,6 +27,8 @@ var mode := Mode.FOLLOW
 var target: Player
 var cam: Camera3D
 
+var cine := 0.0                           ## 0..1: afasta, sobe e gira devagar nos especiais
+
 var _pivot := Vector3.ZERO
 var _dist := 5.2
 var _height := 1.72
@@ -45,6 +47,8 @@ var _time := 0.0
 var _sphere := SphereShape3D.new()
 var _key: SpotLight3D                     ## luz principal e contraluz da vitrine
 var _rim: SpotLight3D
+var _fill: DirectionalLight3D             ## em jogo: preenchimento e contraluz de todos os personagens
+var _back: DirectionalLight3D
 
 func _ready() -> void:
 	top_level = true
@@ -58,6 +62,8 @@ func _ready() -> void:
 	cam.current = true
 	_key = _studio_light(Color(1.0, 0.90, 0.80))
 	_rim = _studio_light(Color(0.50, 0.68, 1.0))
+	_fill = _stage_light(Color(1.0, 0.93, 0.86))
+	_back = _stage_light(Color(0.46, 0.62, 1.0))
 	_noise.frequency = 1.0
 	_noise.seed = 9
 	_sphere.radius = RADIUS
@@ -76,6 +82,17 @@ func _studio_light(c: Color) -> SpotLight3D:
 	add_child(l)
 	return l
 
+## Luz de palco: so' toca os personagens, sem sombra, sem nevoa e sem aparecer no ceu.
+func _stage_light(c: Color) -> DirectionalLight3D:
+	var l := DirectionalLight3D.new()
+	l.light_color = c
+	l.light_energy = 0.0
+	l.light_cull_mask = 4
+	l.light_volumetric_fog_energy = 0.0
+	l.sky_mode = DirectionalLight3D.SKY_MODE_LIGHT_ONLY
+	add_child(l)
+	return l
+
 ## Luz de apoio do personagem: vitrine no inventario, contorno no menu e, em jogo,
 ## um recorte discreto que so' toca os dinamicos e mantem a silhueta legivel na noite.
 func _update_studio(real: float) -> void:
@@ -84,6 +101,8 @@ func _update_studio(real: float) -> void:
 	var k := 1.0 - exp(-4.0 * real)
 	_key.light_energy = lerpf(_key.light_energy, level.x, k)
 	_rim.light_energy = lerpf(_rim.light_energy, level.y, k)
+	_fill.light_energy = lerpf(_fill.light_energy, 0.50 if play else 0.0, k)
+	_back.light_energy = lerpf(_back.light_energy, 1.60 if play else 0.0, k)
 	_key.visible = true
 	_rim.visible = true
 	_key.light_cull_mask = 4 if play else 5
@@ -92,6 +111,8 @@ func _update_studio(real: float) -> void:
 	var y := yaw if play else (_showcase_yaw if mode == Mode.SHOWCASE else 0.55)
 	var b := Vector3(sin(y), 0, cos(y))
 	var r := Vector3(cos(y), 0, -sin(y))
+	_fill.basis = Basis.looking_at((-b * 0.8 + r * 0.45 - Vector3(0, 0.55, 0)).normalized())
+	_back.basis = Basis.looking_at((b * 0.85 - r * 0.5 - Vector3(0, 0.75, 0)).normalized())
 	_key.look_at_from_position(o + b * 3.6 - r * 2.3 + Vector3(0, 2.0, 0), o)
 	_rim.look_at_from_position(o - b * 3.0 + r * 2.4 + Vector3(0, 2.4, 0), o)
 
@@ -147,6 +168,7 @@ func _process(delta: float) -> void:
 	# o tremor usa tempo real para nao congelar junto com o hit-stop
 	var real := delta / maxf(Engine.time_scale, 0.001)
 	real = minf(real, 0.05)
+	if cine > 0.0: yaw = wrapf(yaw + 0.22 * cine * real, -PI, PI)
 	if mode == Mode.FOLLOW and target.control_enabled:
 		var st := Input.get_vector(&"look_left", &"look_right", &"look_up", &"look_down")
 		if st.length_squared() > 0.0001:
@@ -188,14 +210,15 @@ func _follow_transform(delta: float) -> Transform3D:
 	var head := _pivot + Vector3(0, _height + _dip, 0)
 	var pivot := _clear(head, head + right * (shoulder + (0.12 if aim else 0.0)))
 	var back := Vector3(sin(yaw), 0, cos(yaw))
-	var want := distance_crouch if crouch else (distance_aim if aim else distance)
-	var dir := (back * cos(pitch) + Vector3.UP * sin(pitch)).normalized()
+	var want := (distance_crouch if crouch else (distance_aim if aim else distance)) + 4.6 * cine
+	var tilt := lerpf(pitch, maxf(pitch, 0.42), cine)
+	var dir := (back * cos(tilt) + Vector3.UP * sin(tilt)).normalized()
 	var free := _sweep(pivot, dir * want) * want
 	# entra rapido (parede), volta devagar
 	_dist = minf(free, lerpf(_dist, want, 1.0 - exp(-5.0 * delta))) if free < _dist else lerpf(_dist, minf(want, free), 1.0 - exp(-5.0 * delta))
 	var pos := pivot + dir * maxf(_dist, 0.5)
 	pos.y = maxf(pos.y, 0.32)
-	var look := pivot + flat_forward() * 4.0 - Vector3(0, pitch * 1.6, 0)
+	var look := pivot + flat_forward() * 4.0 - Vector3(0, pitch * 1.6, 0) + Vector3(0, 0.9 * cine, 0)
 	return Transform3D(Basis.looking_at(look - pos, Vector3.UP), pos)
 
 func _sweep(from: Vector3, motion: Vector3) -> float:
@@ -224,10 +247,10 @@ func _free_showcase_yaw() -> float:
 			best = a
 	return best
 
-## Um boneco entre a camera de vitrine e o personagem taparia a roupa que se quer ver.
+## Um boneco ou inimigo entre a camera de vitrine e o personagem taparia a roupa que se quer ver.
 func _dummy_in_view(a: float) -> bool:
 	var dir := Vector3(sin(a), 0, cos(a))
-	for b: Dummy in Game.main.dummies:
+	for b: Target in get_tree().get_nodes_in_group("alvos"):
 		var v := b.global_position - target.global_position
 		v.y = 0.0
 		if v.distance_to(dir * clampf(v.dot(dir), 0.0, 4.6)) < 1.25: return true

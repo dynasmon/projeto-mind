@@ -2,6 +2,7 @@
 
 [ext_resource type="Shader" path="res://shaders/fx_sprite.gdshader" id="1_w3ag7"]
 [ext_resource type="Texture2D" path="res://assets/fx/ring.png" id="2_m2tuj"]
+[ext_resource type="Texture2D" path="res://assets/fx/noise.png" id="3_ruido"]
 
 [resource]
 resource_name = "fx_ring"
@@ -9,4 +10,6 @@ render_priority = 0
 shader = ExtResource("1_w3ag7")
 shader_parameter/tex = ExtResource("2_m2tuj")
 shader_parameter/energy = 2.2
-shader_parameter/soft_push = null
+shader_parameter/soft_push = 0.25
+shader_parameter/noise_tex = ExtResource("3_ruido")
+shader_parameter/rough = 0.9

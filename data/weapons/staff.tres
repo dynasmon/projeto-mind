@@ -1,0 +1,204 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="1_ye3i6"]
+[ext_resource type="Script" path="res://scripts/combat/weapon_data.gd" id="2_sji0b"]
+
+[sub_resource type="Resource" id="Resource_h47v6"]
+script = ExtResource("1_ye3i6")
+id = &"luar"
+duration = 0.12
+damage = 9
+kind = &"gun"
+lunge = 0.0
+clip = &"spear_thrust"
+t_from = 0.2
+t_hit = 0.42
+t_to = 0.95
+hit_fraction = 0.45
+color = Color(0.6627451, 0.78431374, 1, 1)
+spell = &"luar"
+display_name = "Raio de Luar"
+radius = 0.35
+reach = 17.0
+
+[sub_resource type="Resource" id="Resource_kbqd2"]
+script = ExtResource("1_ye3i6")
+id = &"lua1"
+duration = 0.44
+damage = 26
+lunge = 0.0
+clip = &"staff_combo"
+t_from = 0.1
+t_hit = 0.43
+t_to = 0.66
+hit_fraction = 0.45
+color = Color(0.6627451, 0.78431374, 1, 1)
+crescent_tilt = 24.0
+spell = &"lua"
+radius = 0.85
+reach = 17.0
+
+[sub_resource type="Resource" id="Resource_gsqcx"]
+script = ExtResource("1_ye3i6")
+id = &"lua2"
+duration = 0.44
+damage = 26
+lunge = 0.0
+clip = &"staff_combo"
+t_from = 0.7
+t_hit = 1.0
+t_to = 1.5
+hit_fraction = 0.45
+color = Color(0.6627451, 0.78431374, 1, 1)
+crescent_tilt = -28.0
+spell = &"lua"
+radius = 0.85
+reach = 17.0
+
+[sub_resource type="Resource" id="Resource_tv44u"]
+script = ExtResource("1_ye3i6")
+id = &"plenilunio"
+duration = 0.62
+damage = 52
+kind = &"heavy"
+lift = 3.4
+lunge = 0.0
+clip = &"staff_slam"
+t_from = 0.4
+t_hit = 0.72
+t_to = 1.15
+hit_fraction = 0.45
+recover = 0.5
+color = Color(0.6627451, 0.78431374, 1, 1)
+spell = &"plenilunio"
+radius = 2.7
+reach = 14.0
+
+[sub_resource type="Resource" id="Resource_onsiw"]
+script = ExtResource("1_ye3i6")
+id = &"colunas"
+duration = 0.5
+damage = 42
+kind = &"heavy"
+lift = 8.8
+lunge = 0.0
+clip = &"spear_thrust"
+t_from = 0.2
+t_hit = 0.42
+t_to = 0.95
+hit_fraction = 0.45
+color = Color(0.6627451, 0.78431374, 1, 1)
+spell = &"colunas"
+display_name = "Colunas de Luar"
+icon = "m1"
+cooldown = 4.0
+radius = 1.9
+reach = 12.0
+count = 3
+
+[sub_resource type="Resource" id="Resource_ylm60"]
+script = ExtResource("1_ye3i6")
+id = &"orbita"
+duration = 0.45
+damage = 14
+arc_cos = -1.0
+lunge = 0.0
+clip = &"staff_raise"
+t_from = 1.08
+t_hit = 1.5
+t_to = 1.62
+hit_fraction = 0.45
+color = Color(0.6627451, 0.78431374, 1, 1)
+spell = &"orbita"
+display_name = "Órbita Lunar"
+icon = "m2"
+cooldown = 9.0
+radius = 2.5
+count = 3
+
+[sub_resource type="Resource" id="Resource_mjem7"]
+script = ExtResource("1_ye3i6")
+id = &"vitrais"
+duration = 0.5
+damage = 15
+lunge = 0.0
+clip = &"staff_raise"
+t_from = 1.08
+t_hit = 1.5
+t_to = 1.62
+hit_fraction = 0.45
+color = Color(0.6627451, 0.78431374, 1, 1)
+spell = &"vitrais"
+display_name = "Chuva de Vitrais"
+icon = "m3"
+cooldown = 8.0
+radius = 4.2
+reach = 15.0
+count = 14
+
+[sub_resource type="Resource" id="Resource_bv1gs"]
+script = ExtResource("1_ye3i6")
+id = &"eclipse"
+duration = 0.6
+damage = 62
+kind = &"heavy"
+lift = 6.0
+lunge = 0.0
+clip = &"power_burst"
+t_from = 1.7
+t_hit = 2.22
+t_to = 3.0
+hit_fraction = 0.45
+recover = 0.6
+color = Color(0.6627451, 0.78431374, 1, 1)
+spell = &"eclipse"
+display_name = "Sol Negro"
+icon = "m4"
+cooldown = 11.0
+radius = 6.0
+reach = 15.0
+
+[sub_resource type="Resource" id="Resource_u40oa"]
+script = ExtResource("1_ye3i6")
+id = &"minguante"
+duration = 0.36
+damage = 34
+arc_cos = -1.0
+kind = &"starter"
+lift = 3.4
+lunge = 0.0
+clip = &"staff_combo"
+t_from = 0.1
+t_hit = 0.43
+t_to = 0.66
+hit_fraction = 0.45
+body_spin = 1.0
+color = Color(0.6627451, 0.78431374, 1, 1)
+spell = &"minguante"
+radius = 3.5
+
+[resource]
+script = ExtResource("2_sji0b")
+id = &"staff"
+class_id = &"mago"
+kind_label = "Lua  ·  longo alcance e área"
+theme_name = "Lua"
+color = Color(0.6627451, 0.78431374, 1, 1)
+bars = PackedFloat32Array(0.62, 1, 0.42, 0.6)
+display_name = "Cajado do Eclipse"
+description = "A lua obedece. Crescentes que atravessam a fila, luas que aparam golpes e um sol negro que arrasta todos para o mesmo ponto."
+mesh_name = "cajado"
+attack_range = 14.0
+damage_mult = 1.03
+hitstop = 0.018
+two_handed = true
+left_grip = -0.34
+idle_clip = &"polearm_idle"
+guard_hand = Vector3(-0.3, -0.06, 0.2)
+guard_blade = Vector3(-0.05, 1, 0.1)
+guard_edge = Vector3(1, 0, 0)
+guard_two_hands = false
+combo = Array[ExtResource("1_ye3i6")]([SubResource("Resource_kbqd2"), SubResource("Resource_gsqcx"), SubResource("Resource_tv44u")])
+starter = SubResource("Resource_u40oa")
+skills = Array[ExtResource("1_ye3i6")]([SubResource("Resource_onsiw"), SubResource("Resource_ylm60"), SubResource("Resource_mjem7"), SubResource("Resource_bv1gs")])
+channel = SubResource("Resource_h47v6")

@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/fx_mesh.gdshader" id="1_1exff"]
+[ext_resource type="Texture2D" path="res://assets/fx/noise.png" id="2_qmp0p"]
+
+[resource]
+resource_name = "fx_thorn"
+render_priority = 0
+shader = ExtResource("1_1exff")
+shader_parameter/noise_tex = ExtResource("2_qmp0p")
+shader_parameter/body = Color(0.05, 0.004, 0.008, 1)
+shader_parameter/gloss = 0.95
+shader_parameter/veins = 0.55
+shader_parameter/glow = null
+shader_parameter/span = 2.4
+shader_parameter/rises = null

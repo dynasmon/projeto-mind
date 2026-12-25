@@ -37,6 +37,8 @@ func _init() -> void:
 	_environment()
 	_props()
 	_effects()
+	_monsters()
+	_magic()
 	print("materiais gerados: ", total)
 	quit()
 
@@ -84,6 +86,49 @@ func _weapons_and_dummies() -> void:
 	save(shader_mat("dummy", {"use_palette": true, "pal_color": dpal, "pal_mr": props, "normal_tex": dn, "arm_tex": da, "noise_tex": load(NOISE)}), "dm_pal")
 	for t: Array in [["dm_burlap", "hessian", Color(.80, .72, .62), Vector2(2.2, 2.2), .45], ["dm_wood", "wood", Color(.80, .66, .55), Vector2(1.1, 1.1), .4], ["dm_stone", "stone_trim", Color(.42, .41, .42), Vector2(.8, .8), .35]]:
 		save(shader_mat("dummy", {"albedo_tex": load(E + t[1] + "_diff.jpg"), "normal_tex": load(E + t[1] + "_nor.jpg"), "arm_tex": load(E + t[1] + "_arm.jpg"), "noise_tex": load(NOISE), "tint": t[2], "uv_scale": t[3], "absorb": t[4]}), t[0])
+
+## Magias, portal e especiais (scripts/fx/spell_fx.gd busca estes nomes).
+func _magic() -> void:
+	var noise: Texture2D = load(NOISE)
+	var runes: Texture2D = load("res://assets/weapons/runes.png")
+	save(shader_mat("sigil", {"noise_tex": noise, "runes_tex": runes}), "sigil")
+	for id: String in ["ground_mark", "pillar", "bolt", "orb", "eclipse", "shock", "ribbon", "glass", "abyss"]: save(shader_mat(id, {"noise_tex": noise}), id)
+	# corpos das magias: sangue coagulado, aco lunar e pedra negra
+	save(shader_mat("fx_mesh", {"noise_tex": noise, "body": Color(.050, .004, .008), "gloss": .95, "veins": .55, "span": 2.4}), "fx_thorn")
+	save(shader_mat("fx_mesh", {"noise_tex": noise, "body": Color(.060, .004, .010), "gloss": 1.0, "veins": 1.0, "span": 3.0, "rises": false}), "fx_lance")
+	save(shader_mat("fx_mesh", {"noise_tex": noise, "body": Color(.040, .004, .008), "gloss": .8, "veins": .8, "span": 1.0, "rises": false}), "fx_chain")
+	save(shader_mat("fx_mesh", {"noise_tex": noise, "body": Color(.10, .12, .16), "gloss": .9, "veins": 1.2, "span": 1.0, "rises": false}), "fx_moon")
+	save(shader_mat("fx_mesh", {"noise_tex": noise, "body": Color(.018, .018, .024), "gloss": .55, "veins": .55, "glow": .34, "span": 5.6}), "fx_spire")
+	save(shader_mat("wisp", {"noise_tex": noise, "energy": 2.6, "dark": 0.0}), "wisp_fire")
+	save(shader_mat("wisp", {"noise_tex": noise, "energy": 1.5, "dark": 1.0, "soft": .7}), "wisp_shade")
+	save(shader_mat("blood", {}), "blood")
+	save(shader_mat("raven", {}), "raven")
+	save(shader_mat("gate", {"noise_tex": noise}), "gate")
+	for m: Array in [["petal", .55, Color(1, 1, 1)], ["raven_flat", .7, Color(.02, .02, .03)], ["rubble", .9, Color(1, 1, 1)]]:
+		var s := StandardMaterial3D.new()
+		s.vertex_color_use_as_albedo = m[0] != "raven_flat"
+		s.albedo_color = m[2]
+		s.roughness = m[1]
+		s.cull_mode = BaseMaterial3D.CULL_DISABLED
+		s.disable_receive_shadows = true
+		save(s, m[0])
+	# pedra do portal: a mesma paleta do equipamento dos monstros, mais escura e molhada
+	var stone := load("res://materials/mon_gear.tres").duplicate() as ShaderMaterial
+	var pal: PackedColorArray = stone.get_shader_parameter("pal_color")
+	pal[2] = Color(.050, .050, .058)
+	stone.set_shader_parameter("pal_color", pal)
+	stone.set_shader_parameter("height", 6.5)
+	save(stone, "portal_stone")
+
+func _monsters() -> void:
+	const T := "res://assets/monsters/tex/"
+	for k: String in ["orc", "goblin"]:
+		save(shader_mat("monster", {"albedo_tex": load(T + k + "_albedo.png"), "normal_tex": load(T + k + "_normal.png"), "orm_tex": load(T + k + "_orm.png"), "noise_tex": load(NOISE), "height": 1.94 if k == "orc" else 1.33, "desaturate": 0.24, "tint": Color(.58, .65, .55) if k == "orc" else Color(.64, .69, .52)}), "mon_" + k)
+	save(shader_mat("monster_eye", {"tex": load(T + "eye.png")}), "mon_eye")
+	# paleta: aco, fio, escuro, ouro, couro, gema, runas, madeira, marfim, cromo, preto, corda, pano, palha, ferro, vermelho
+	var colors := PackedColorArray([Color(.40, .40, .42), Color(.72, .72, .74), Color(.050, .050, .060), Color(.42, .29, .13), Color(.105, .058, .036), Color(.45, .04, .02), Color(.05, .012, .016), Color(.150, .085, .048), Color(.62, .54, .39), Color(.70, .71, .73), Color(.020, .018, .021), Color(.26, .19, .11), Color(.150, .125, .100), Color(.42, .33, .17), Color(.105, .100, .098), Color(.155, .012, .020)])
+	var props := PackedVector4Array([Vector4(1, .36, .6, 0), Vector4(1, .20, .3, 0), Vector4(1, .44, .7, 0), Vector4(1, .36, .5, 0), Vector4(0, .62, 1, 0), Vector4(0, .08, 0, 1), Vector4(1, .34, .2, 1), Vector4(0, .74, 1, 0), Vector4(0, .42, .5, 0), Vector4(1, .16, .2, 0), Vector4(0, .72, .8, 0), Vector4(0, .9, 1, 0), Vector4(0, .92, 1, 0), Vector4(0, .85, .8, 0), Vector4(1, .55, 1, 0), Vector4(0, .82, .9, 0)])
+	save(shader_mat("monster", {"use_palette": true, "pal_color": colors, "pal_mr": props, "normal_tex": load("res://assets/weapons/metal_normal.png"), "orm_tex": load("res://assets/weapons/metal_orm.png"), "noise_tex": load(NOISE)}), "mon_gear")
 
 func _environment() -> void:
 	var noise: Texture2D = load(NOISE)

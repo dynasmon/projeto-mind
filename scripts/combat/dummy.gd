@@ -1,11 +1,7 @@
 class_name Dummy
-extends Node3D
+extends Target
 ## Boneco de treino: vida, balanco com mola, lancamento ao ar, queda e reaparicao.
 ## Numeros do original: raio 0.62, gravidade de lancamento 19.5, volta apos 2.6 s.
-
-signal died(d: Dummy)
-signal respawned(d: Dummy)
-signal hit(d: Dummy, damage: int, kind: StringName)
 
 const RADIUS := 0.62
 const LIFT_GRAVITY := 19.5
@@ -13,14 +9,7 @@ const RESPAWN := 2.6
 const MESHES := preload("res://assets/env/dummies.glb")
 const SOCKET_HEIGHT := 0.20              ## o poste encaixa na base de pedra
 
-@export var max_hp := 250
 @export var model := "dummy"
-
-var hp := 250
-var alive := true
-var radius := RADIUS
-var height := 0.0                        ## altura acima do solo (juggle)
-var lift_vel := 0.0
 
 var _pivot: AnimatableBody3D
 var _mesh: MeshInstance3D
@@ -40,6 +29,9 @@ var _sent: Array[float] = [-1.0, -1.0, -1.0]
 
 func _ready() -> void:
 	add_to_group("alvos")
+	collision_layer = 0                      # quem colide e' o corpo que balanca; este no' so' marca o lugar
+	collision_mask = 0
+	radius = RADIUS
 	hp = max_hp
 	var src := MESHES.instantiate()
 	_base = _take(src, "dummy_base")
@@ -71,25 +63,6 @@ func _take(src: Node, id: String) -> MeshInstance3D:
 	m.name = id
 	return m
 
-func center() -> Vector3:
-	return global_position + Vector3(0, 1.2 + height, 0)
-
-func top() -> Vector3:
-	return global_position + Vector3(0, 2.42 + height, 0)
-
-## Ponto de impacto visivel, na superficie voltada para quem bate.
-func hit_point(from: Vector3) -> Vector3:
-	var c := center()
-	var d := from - c
-	d.y = clampf(d.y, -0.35, 0.35)
-	return c + d.normalized() * 0.26
-
-func surface_point(origin: Vector3, dir: Vector3) -> Vector3:
-	var c := center()
-	var p := origin + dir * (c - origin).dot(dir)
-	var off := (p - c).limit_length(0.24)
-	return c + off - dir * 0.20
-
 func take_hit(damage: int, kind: StringName, lift: float, _point: Vector3, dir: Vector3) -> void:
 	hp = maxi(0, hp - damage)
 	_flash = 0.09
@@ -103,7 +76,8 @@ func take_hit(damage: int, kind: StringName, lift: float, _point: Vector3, dir: 
 	if hp <= 0:
 		alive = false
 		_respawn = RESPAWN
-		_fall_axis = Vector3(local.z, 0.0, -local.x).normalized()
+		var side := Vector3(local.z, 0.0, -local.x)         # magia que cai reta do ceu nao tem lado: tomba para um qualquer
+		_fall_axis = side.normalized() if side.length() > 0.05 else Vector3.RIGHT.rotated(Vector3.UP, randf() * TAU)
 		_fall_v = 1.2
 		_shape.set_deferred(&"disabled", true)
 		died.emit(self)
@@ -149,6 +123,17 @@ func _topple(delta: float) -> void:
 	_pivot.position.y = SOCKET_HEIGHT * (1.0 - _fall * 0.55) + height
 	_pivot.basis = Basis(_fall_axis, _fall * PI * 0.485) * Basis.from_euler(_angle * (1.0 - _fall))
 	if _respawn <= 0.0: _revive()
+
+## Os bonecos so' ficam na praca durante o treino.
+func set_present(on: bool) -> void:
+	visible = on
+	if on:
+		if not is_in_group("alvos"): add_to_group("alvos")
+		restore()
+	elif is_in_group("alvos"): remove_from_group("alvos")
+	_pivot.collision_layer = 4 if on else 0
+	set_physics_process(on)
+	set_process(on)
 
 ## Volta ao estado inicial sem espetaculo (reinicio do treino).
 func restore() -> void:

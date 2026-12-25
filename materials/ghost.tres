@@ -1,9 +1,10 @@
 [gd_resource type="ShaderMaterial" format=3]
 
-[ext_resource type="Shader" path="res://shaders/ghost.gdshader" id="1_degui"]
+[ext_resource type="Shader" path="res://shaders/ghost.gdshader" id="1_ghost"]
+[ext_resource type="Texture2D" path="res://assets/fx/noise.png" id="2_ghost"]
 
 [resource]
 resource_name = "ghost"
 render_priority = 0
-shader = ExtResource("1_degui")
-shader_parameter/energy = null
+shader = ExtResource("1_ghost")
+shader_parameter/noise_tex = ExtResource("2_ghost")

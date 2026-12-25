@@ -20,7 +20,6 @@ uniform float porosity : hint_range(0.0, 1.0) = 0.45;
 uniform float wet_rough : hint_range(0.0, 1.0) = 0.22;
 
 global uniform float g_wetness;
-global uniform float g_flash;
 varying vec3 wpos;
 varying vec3 wnrm;
 

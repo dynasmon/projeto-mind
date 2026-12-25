@@ -1,0 +1,24 @@
+[gd_resource type="ShaderMaterial" format=4]
+
+[ext_resource type="Shader" path="res://shaders/monster.gdshader" id="1_jgop4"]
+[ext_resource type="Texture2D" path="res://assets/fx/noise.png" id="2_bajt1"]
+[ext_resource type="Texture2D" path="res://assets/weapons/metal_normal.png" id="3_1ewng"]
+[ext_resource type="Texture2D" path="res://assets/weapons/metal_orm.png" id="4_djiqv"]
+
+[resource]
+resource_name = "portal_stone"
+render_priority = 0
+shader = ExtResource("1_jgop4")
+shader_parameter/use_palette = true
+shader_parameter/normal_tex = ExtResource("3_1ewng")
+shader_parameter/orm_tex = ExtResource("4_djiqv")
+shader_parameter/noise_tex = ExtResource("2_bajt1")
+shader_parameter/pal_color = PackedColorArray(0.4, 0.4, 0.42, 1, 0.72, 0.72, 0.74, 1, 0.05, 0.05, 0.058, 1, 0.42, 0.29, 0.13, 1, 0.105, 0.058, 0.036, 1, 0.45, 0.04, 0.02, 1, 0.05, 0.012, 0.016, 1, 0.15, 0.085, 0.048, 1, 0.62, 0.54, 0.39, 1, 0.7, 0.71, 0.73, 1, 0.02, 0.018, 0.021, 1, 0.26, 0.19, 0.11, 1, 0.15, 0.125, 0.1, 1, 0.42, 0.33, 0.17, 1, 0.105, 0.1, 0.098, 1, 0.155, 0.012, 0.02, 1)
+shader_parameter/pal_mr = PackedVector4Array(1, 0.36, 0.6, 0, 1, 0.2, 0.3, 0, 1, 0.44, 0.7, 0, 1, 0.36, 0.5, 0, 0, 0.62, 1, 0, 0, 0.08, 0, 1, 1, 0.34, 0.2, 1, 0, 0.74, 1, 0, 0, 0.42, 0.5, 0, 1, 0.16, 0.2, 0, 0, 0.72, 0.8, 0, 0, 0.9, 1, 0, 0, 0.92, 1, 0, 0, 0.85, 0.8, 0, 1, 0.55, 1, 0, 0, 0.82, 0.9, 0)
+shader_parameter/tint = null
+shader_parameter/desaturate = null
+shader_parameter/paint_color = null
+shader_parameter/paint = null
+shader_parameter/glow_color = null
+shader_parameter/shadow_color = null
+shader_parameter/height = 6.5

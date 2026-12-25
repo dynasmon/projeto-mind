@@ -1,0 +1,9 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/raven.gdshader" id="1_jafl3"]
+
+[resource]
+resource_name = "raven"
+render_priority = 0
+shader = ExtResource("1_jafl3")
+shader_parameter/body = null

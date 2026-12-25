@@ -1,10 +1,13 @@
 class_name Hud
 extends Control
-## Interface de combate: mira, habilidades, contador de HITS, estilo, arma, treino e avisos.
+## Interface de combate: mira, vida, habilidades, especial, contador de HITS, estilo, arma, hordas, treino e avisos.
+
+const NAME_AIM := 22.0
 
 var player: Player
 var camera: CameraRig
 var dummies: Array[Dummy] = []
+var horde: Horde
 
 var _fx: ColorRect
 var _fx_mat: ShaderMaterial
@@ -12,11 +15,15 @@ var _hit := 0.0
 var _speed := 0.0
 var overlay: WorldOverlay
 var _skills: Array[SkillSlot] = []
+var _special: SpecialSlot
+var _deck: Control                        ## paineis; recolhem-se durante os especiais
+var aimed: Target                         ## inimigo sob a mira
 
-func _init(p: Player, c: CameraRig, d: Array[Dummy]) -> void:
+func _init(p: Player, c: CameraRig, d: Array[Dummy], h: Horde) -> void:
 	player = p
 	camera = c
 	dummies = d
+	horde = h
 
 func _ready() -> void:
 	UiKit.full(self)
@@ -32,23 +39,34 @@ func _ready() -> void:
 	add_child(_fx)
 	overlay = WorldOverlay.new(self)
 	add_child(overlay)
-	add_child(Crosshair.new(self))
+	_deck = Control.new()
+	UiKit.full(_deck)
+	_deck.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_deck)
+	_deck.add_child(Crosshair.new(self))
 	var bar := UiKit.hbox(8)
 	bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	bar.offset_bottom = -22
-	add_child(bar)
-	for s: Array in [[&"s1", &"skill_1", "s1"], [&"s2", &"skill_2", "s2"], [&"s3", &"skill_3", "s3"], [&"sq", &"skill_q", "sq"], [&"dash", &"dash", "dash"]]:
-		var slot := SkillSlot.new(self, s[0], s[1], s[2])
+	_deck.add_child(bar)
+	for s: Array in [[&"s1", &"skill_1"], [&"s2", &"skill_2"], [&"s3", &"skill_3"], [&"sq", &"skill_q"], [&"dash", &"dash"]]:
+		var slot := SkillSlot.new(self, s[0], s[1])
 		_skills.append(slot)
 		bar.add_child(slot)
-	add_child(StylePanel.new(self))
-	add_child(WeaponPanel.new(self))
-	add_child(StarterHint.new(self))
-	add_child(Training.new())
+	_special = SpecialSlot.new(self)
+	_deck.add_child(_special)
+	_deck.add_child(HurtVeil.new(self))
+	_deck.add_child(StylePanel.new(self))
+	_deck.add_child(WeaponPanel.new(self))
+	_deck.add_child(StarterHint.new(self))
+	_deck.add_child(Vitals.new(self))
+	_deck.add_child(Training.new(self))
+	_deck.add_child(HordePanel.new(self))
+	_deck.add_child(BossBar.new(self))
 	player.combat.hit_landed.connect(_on_hit)
 	player.combat.skill_denied.connect(func(id: StringName) -> void:
+		if id == &"sp": _special.deny()
 		for s in _skills:
 			if s.id == id: s.deny())
 	player.dashed.connect(func() -> void: _speed = 1.0)
@@ -60,13 +78,19 @@ func _on_hit(i: Dictionary) -> void:
 		_fx_mat.set_shader_parameter("hit_color", Color("7aa2ff") if i.kind == &"starter" else Color("ff2f42"))
 
 func _process(delta: float) -> void:
+	_deck.modulate.a = 1.0 - 0.92 * camera.cine
+	aimed = player.combat.aim_ray(NAME_AIM, 0.6).target
 	_hit = maxf(0.0, _hit - delta * 4.5)
 	_speed = maxf(0.0, _speed - delta * 3.6)
-	var on: bool = (_hit > 0.0 or _speed > 0.0) and Settings.get_value("game/screen_fx")
+	var light: bool = Settings.get_value("game/screen_fx")
+	var on: bool = Game.noir > 0.0 or Game.shatter > 0.0 or ((_hit > 0.0 or _speed > 0.0) and light)
 	_fx.visible = on
 	if on:
-		_fx_mat.set_shader_parameter("hit", _hit * _hit)
-		_fx_mat.set_shader_parameter("speed", _speed)
+		_fx_mat.set_shader_parameter("hit", _hit * _hit if light else 0.0)
+		_fx_mat.set_shader_parameter("speed", _speed if light else 0.0)
+		_fx_mat.set_shader_parameter("noir", Game.noir)
+		_fx_mat.set_shader_parameter("shatter", Game.shatter if light else 0.0)
+		_fx_mat.set_shader_parameter("keep", player.weapon.color if player.class_id == &"mago" else Color("ff1530"))
 
 # =====================================================================================
 class Crosshair extends Control:
@@ -119,14 +143,16 @@ class SkillSlot extends Control:
 	var id: StringName
 	var action: StringName
 	var tex: Texture2D
+	var info := {}
 	var flash := 0.0
 	var denied := 0.0
 	var was := 0.0
-	func _init(h: Hud, i: StringName, a: StringName, ic: String) -> void:
+	func _init(h: Hud, i: StringName, a: StringName) -> void:
 		hud = h
 		id = i
 		action = a
-		tex = UiKit.icon(ic)
+		refresh()
+		h.player.equipment_changed.connect(refresh)
 		custom_minimum_size = Vector2(104, 194)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		if _shape.is_empty(): _shape = lancet()
@@ -152,10 +178,13 @@ class SkillSlot extends Control:
 			if (a.y >= y) != (b.y >= y): o.append(a.lerp(b, (y - a.y) / (b.y - a.y)))
 		return o
 	func deny() -> void: denied = 1.0
+	## Icone, nome e recarga vem da classe e da arma em uso.
+	func refresh() -> void:
+		info = {"icon": "dash", "cooldown": hud.player.dash_cooldown_time, "ready": true} if id == &"dash" else hud.player.combat.kit.slot_info(id)
+		tex = UiKit.icon(info.icon)
 	func remaining() -> float:
 		return hud.player.dash_cooldown if id == &"dash" else float(hud.player.combat.cooldowns[id])
-	func total() -> float:
-		return hud.player.dash_cooldown_time if id == &"dash" else float(Combat.SKILLS[id])
+	func total() -> float: return float(info.cooldown)
 	func _process(d: float) -> void:
 		var r := remaining()
 		if was > 0.0 and r <= 0.0 and id != &"dash":
@@ -173,13 +202,13 @@ class SkillSlot extends Control:
 	func _draw() -> void:
 		var o := Vector2(52.0 + sin(denied * 30.0) * 4.0 * denied, MID)
 		draw_set_transform(o)
-		var off: bool = id == &"s3" and not hud.player.pistols_equipped
+		var off: bool = not info.ready
 		var r := remaining()
 		var hot: bool = id == &"dash" and hud.player.dash_window > 0.0
 		var ready := r <= 0.0 and not off
 		_glass(_shape, Color(0.030, 0.020, 0.026, 0.90), Color(0.060, 0.022, 0.032, 0.90))
 		var full := 0.0 if off else 1.0 - clampf(r / total(), 0.0, 1.0)
-		var blood := UiKit.MOON.darkened(0.35) if hot else UiKit.CRIMSON
+		var blood := UiKit.MOON.darkened(0.35) if hot else UiKit.glass_of(hud.player)
 		if full > 0.0:
 			var y := lerpf(SILL, -80.0, full)
 			_glass(below(_shape, y), Color(blood, 0.16 if ready else 0.42), Color(blood, 0.78 if ready else 0.62))
@@ -324,7 +353,7 @@ class WeaponPanel extends Control:
 			var t: Texture2D = tex[w.id]
 			var h := 60.0
 			draw_texture_rect(t, Rect2(86 - 24.0 * pop, 8, h * t.get_width() / t.get_height(), h), false, Color(1, 1, 1, 0.94))
-		for o: Array in [["title700", 104, 31, w.display_name, UiKit.IVORY], ["caps", 130, 19, hud.player.state_label(), UiKit.GOLD]]:
+		for o: Array in [["title700", 104, 31, w.display_name, UiKit.IVORY], ["caps", 130, 19, "%s  ·  %s" % [String(Player.CLASSES[hud.player.class_id].name).to_upper(), hud.player.state_label()], UiKit.GOLD]]:
 			draw_string_outline(UiKit.font(o[0]), Vector2(90, o[1]), o[3], HORIZONTAL_ALIGNMENT_LEFT, -1, o[2], 6, Color(0, 0, 0, 0.5))
 			draw_string(UiKit.font(o[0]), Vector2(90, o[1]), o[3], HORIZONTAL_ALIGNMENT_LEFT, -1, o[2], o[4])
 
@@ -359,19 +388,27 @@ class StarterHint extends Control:
 
 # =====================================================================================
 class Training extends Control:
-	const KEYS := {&"move": [&"move_forward"], &"combo": [&"attack"], &"dash": [&"dash"], &"starter": [&"dash", &"attack"], &"shoot": [&"shoot"], &"launch": [&"skill_1"], &"juggle": [&"attack", &"shoot"], &"wave": [&"skill_q"], &"double": [&"jump", &"jump"], &"wall": [&"jump"], &"kill": [], &"rank": []}
+	const KEYS := {&"move": [&"move_forward"], &"combo": [&"attack"], &"dash": [&"dash"], &"starter": [&"dash", &"attack"], &"shoot": [&"shoot"], &"launch": [&"skill_1"], &"juggle": [&"attack", &"shoot"], &"wave": [&"skill_q"], &"double": [&"jump", &"jump"], &"wall": [&"jump"], &"kill": [], &"rank": [], &"special": [&"special"],
+		&"m_combo": [&"attack"], &"m_starter": [&"dash", &"attack"], &"m_shoot": [&"shoot"], &"m_area": [], &"m_focus": [&"weapon_next"]}
 	const SHOW := 4
 	var rows: Array[Dictionary] = []          ## {id, text, k (0..1 concluida), y}
-	func _init() -> void: mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var hud: Hud
+	var _class := &""
+	func _init(h: Hud) -> void:
+		hud = h
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
 	func _ready() -> void:
 		position = Vector2(48, 40)
 		Game.task_done.connect(_on_done)
 		Game.state_changed.connect(func(s: int) -> void:
 			if s == Game.State.PLAYING and Game.done.is_empty(): _fill(true))
+		hud.player.equipment_changed.connect(func() -> void:        # cada classe tem as suas licoes
+			if hud.player.class_id != _class: _fill(true))
 		_fill(true)
 	func _fill(reset := false) -> void:
 		if reset: rows.clear()
-		for t: Array in Game.TASKS:
+		_class = hud.player.class_id
+		for t: Array in Game.tasks():
 			if rows.size() >= SHOW: break
 			if Game.done.has(t[0]) or rows.any(func(r: Dictionary) -> bool: return r.id == t[0]): continue
 			rows.append({"id": t[0], "text": t[1], "k": 0.0, "y": float(rows.size()) + 0.6, "a": 0.0})
@@ -382,7 +419,7 @@ class Training extends Control:
 				Sfx.play(&"task")
 				return
 	func _process(d: float) -> void:
-		visible = Settings.get_value("game/training")
+		visible = Settings.get_value("game/training") and Game.mode == Game.Mode.TRAINING
 		if not visible: return
 		var i := 0
 		while i < rows.size():
@@ -397,8 +434,8 @@ class Training extends Control:
 			i += 1
 		queue_redraw()
 	func _draw() -> void:
-		var n := Game.done.size()
-		var total := Game.TASKS.size()
+		var n := Game.tasks_done()
+		var total := Game.tasks().size()
 		var f := UiKit.font("body")
 		if rows.is_empty(): return
 		UiKit.draw_shade(self, Rect2(-210, -150, 820, 470))
@@ -428,3 +465,304 @@ class Training extends Control:
 			if done:
 				var k := clampf(r.k / 0.25, 0.0, 1.0)
 				draw_line(Vector2(26, y - 8), Vector2(26 + (x - 34) * k, y - 8), Color(c, 0.8 * r.a), 1.6)
+
+# =====================================================================================
+## Vida do jogador: frasco de ferro no alto, a' esquerda. O rastro claro mostra o que acabou de ser perdido.
+class Vitals extends Control:
+	const W := 420.0
+	var hud: Hud
+	var chip := 1.0
+	var hit := 0.0
+	var glow := 0.0
+	var _rail: UiKit.Frame
+	func _init(h: Hud) -> void:
+		hud = h
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func _ready() -> void:
+		position = Vector2(48, 40)
+		_rail = UiKit.Frame.new("bar", 34.0, 0.0, 0.0)
+		_rail.fill = Color(0, 0, 0, 0)
+		_rail.fill_low = _rail.fill
+		hud.player.hurt.connect(func(_i: Dictionary) -> void: hit = 1.0)
+		hud.player.healed.connect(func(_v: float) -> void: glow = 1.0)
+	func _process(d: float) -> void:
+		visible = Game.mode == Game.Mode.HORDE
+		if not visible: return
+		var k := hud.player.hp / hud.player.max_hp
+		chip = maxf(k, lerpf(chip, k, 1.0 - exp(-3.2 * d))) if hit < 0.7 else maxf(chip, k)
+		hit = maxf(0.0, hit - d * 2.4)
+		glow = maxf(0.0, glow - d * 2.0)
+		queue_redraw()
+	func _draw() -> void:
+		var p := hud.player
+		var k := clampf(p.hp / p.max_hp, 0.0, 1.0)
+		var low := k < 0.30 and p.alive
+		var beat := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.009)
+		UiKit.draw_shade(self, Rect2(-170, -120, 760, 300))
+		var shake := Vector2(sin(hit * 40.0) * 5.0 * hit, 0)
+		draw_set_transform(shake)
+		var c: Dictionary = Player.CLASSES[p.class_id]
+		draw_texture_rect(UiKit.art("medal"), Rect2(-22, -30, 116, 116), false)
+		draw_circle(Vector2(36, 28), 34.0, Color(0.05, 0.018, 0.026, 0.95))
+		draw_texture_rect(UiKit.icon("classe_" + String(p.class_id)), Rect2(9, 1, 54, 54), false, UiKit.IVORY.lerp(UiKit.CRIMSON_HOT, hit))
+		var r := Rect2(104, 32, W, 20)
+		var f := UiKit.font("title700")
+		draw_string_outline(f, Vector2(106, 22), c.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 31, 7, Color(0, 0, 0, 0.5))
+		draw_string(f, Vector2(106, 22), c.name, HORIZONTAL_ALIGNMENT_LEFT, -1, 31, UiKit.IVORY)
+		draw_rect(r.grow(2.0), Color(0.03, 0.012, 0.018, 0.88))
+		draw_rect(Rect2(r.position, Vector2(W * chip, r.size.y)), Color(1.0, 0.80, 0.55, 0.85))
+		var live := Rect2(r.position, Vector2(W * k, r.size.y))
+		var up := UiKit.CRIMSON_HOT.lerp(Color.WHITE, maxf(hit * 0.7, glow * 0.35)).lerp(Color("ff6a5a"), beat * 0.5 if low else 0.0)
+		var down := UiKit.CRIMSON.darkened(0.30).lerp(Color.WHITE, hit * 0.5)
+		if k > 0.0: draw_polygon(PackedVector2Array([live.position, Vector2(live.end.x, live.position.y), live.end, Vector2(live.position.x, live.end.y)]), PackedColorArray([up, up, down, down]))
+		draw_rect(Rect2(live.position + Vector2(0, 3), Vector2(live.size.x, 2.5)), Color(1, 1, 1, 0.22))
+		_rail.scale = 1.45
+		draw_style_box(_rail, r.grow_individual(35.0, 11.5, 35.0, 11.5))
+		var t := "%d / %d" % [ceili(p.hp), p.max_hp]
+		var im := UiKit.font("impact")
+		draw_string_outline(im, Vector2(104 + W + 44, 50), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, 6, Color(0, 0, 0, 0.6))
+		draw_string(im, Vector2(104 + W + 44, 50), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, UiKit.CRIMSON_HOT if low else UiKit.IVORY)
+		draw_set_transform(Vector2.ZERO)
+
+# =====================================================================================
+## Especial: a janela maior, a' esquerda das habilidades, enche com os pontos de combo.
+class SpecialSlot extends Control:
+	const K := 1.34                            ## tamanho em relacao a's outras janelas
+	var hud: Hud
+	var shown := 0.0
+	var ready_k := 0.0
+	var denied := 0.0
+	var pop := 0.0
+	var tex: Texture2D
+	func _init(h: Hud) -> void:
+		hud = h
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func _ready() -> void:
+		set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
+		offset_left = -272 - 150
+		offset_right = -272
+		offset_top = -286
+		offset_bottom = -22
+		if SkillSlot._shape.is_empty(): SkillSlot._shape = SkillSlot.lancet()
+		hud.player.equipment_changed.connect(refresh)
+		hud.player.combat.special_ready.connect(func() -> void: pop = 1.0)
+		refresh()
+	func refresh() -> void: tex = UiKit.icon(hud.player.combat.kit.special_info().icon)
+	func deny() -> void: denied = 1.0
+	func _process(d: float) -> void:
+		var k := hud.player.combat
+		shown = lerpf(shown, k.special / Combat.SPECIAL_COST, 1.0 - exp(-10.0 * d))
+		ready_k = move_toward(ready_k, 1.0 if k.special_full() else 0.0, d * 4.0)
+		denied = maxf(0.0, denied - d * 4.0)
+		pop = maxf(0.0, pop - d * 1.6)
+		queue_redraw()
+	func _draw() -> void:
+		var o := Vector2(75.0 + sin(denied * 30.0) * 5.0 * denied, 150.0)
+		var beat := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.0065)
+		var c := UiKit.glass_of(hud.player).lerp(Color.WHITE, 0.12)
+		if ready_k > 0.0:                      # halo quando esta' cheio
+			for i in 3: draw_circle(o + Vector2(0, -12), (74.0 + 16.0 * i + 8.0 * beat) * (1.0 + 0.5 * pop), Color(c, (0.10 - 0.028 * i) * ready_k))
+		draw_set_transform(o, 0.0, Vector2.ONE * K * (1.0 + 0.10 * pop + 0.02 * beat * ready_k))
+		var sh := SkillSlot._shape
+		_glass(sh, Color(0.030, 0.020, 0.026, 0.92), Color(0.060, 0.022, 0.032, 0.92))
+		if shown > 0.005:
+			var y := lerpf(SkillSlot.SILL, -80.0, shown) + (1.0 - ready_k) * sin(Time.get_ticks_msec() * 0.004) * 1.2
+			_glass(SkillSlot.below(sh, y), Color(c, lerpf(0.50, 0.75 + 0.25 * beat, ready_k)), Color(c.darkened(0.35), 0.90))
+			if ready_k < 1.0 and y > -70.0:
+				var w := SkillSlot.HALF if y > -SkillSlot.TOP else sqrt(maxf(0.0, SkillSlot.RADIUS * SkillSlot.RADIUS - pow(-SkillSlot.TOP - y, 2.0))) - (SkillSlot.RADIUS - SkillSlot.HALF)
+				draw_line(Vector2(-w, y), Vector2(w, y), Color(c.lerp(Color.WHITE, 0.4), 0.9), 1.6)
+		draw_texture_rect(tex, Rect2(-28, -44, 56, 56), false, Color(UiKit.MUTED, 0.55).lerp(Color("fff4e2"), maxf(ready_k, shown * 0.45)))
+		var iron := Color(0.78, 0.76, 0.78).lerp(Color(1.35, 1.2, 1.05), ready_k * (0.6 + 0.4 * beat)).lerp(Color(1.6, 0.45, 0.45), denied)
+		draw_texture_rect(UiKit.art("slot"), Rect2(-52, -SkillSlot.MID, 104, 172), false, iron)
+		var f := UiKit.font("impact")
+		var t := str(int(hud.player.combat.special))
+		if ready_k < 0.5:
+			draw_string_outline(f, Vector2(-36, 38), t, HORIZONTAL_ALIGNMENT_CENTER, 72, 23, 6, Color(0, 0, 0, 0.65))
+			draw_string(f, Vector2(-36, 38), t, HORIZONTAL_ALIGNMENT_CENTER, 72, 23, UiKit.IVORY)
+		draw_set_transform(o)
+		var key := Settings.key_label(&"special")
+		var w2 := UiKit.key_width(key, 21, 32.0)
+		UiKit.draw_key(self, Rect2(-w2 * 0.5, SkillSlot.SILL * K + 14.0, w2, 31), key, 21, 0.75 + 0.25 * ready_k)
+	func _glass(p: PackedVector2Array, up: Color, low: Color) -> void:
+		if p.size() < 3: return
+		var c := PackedColorArray()
+		for v in p: c.append(up.lerp(low, clampf((v.y + 82.0) / 130.0, 0.0, 1.0)))
+		draw_polygon(p, c)
+
+# =====================================================================================
+## Veu de sangue nas bordas: pisca ao apanhar e pulsa com pouca vida.
+class HurtVeil extends TextureRect:
+	var hud: Hud
+	var hit := 0.0
+	func _init(h: Hud) -> void:
+		hud = h
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var g := Gradient.new()
+		g.offsets = PackedFloat32Array([0.0, 0.52, 0.80, 1.0])
+		g.colors = PackedColorArray([Color(0.5, 0, 0.02, 0.0), Color(0.5, 0, 0.02, 0.0), Color(0.45, 0.0, 0.02, 0.45), Color(0.22, 0.0, 0.01, 0.92)])
+		var t := GradientTexture2D.new()
+		t.gradient = g
+		t.width = 256
+		t.height = 256
+		t.fill = GradientTexture2D.FILL_RADIAL
+		t.fill_from = Vector2(0.5, 0.5)
+		t.fill_to = Vector2(1.08, 1.08)
+		texture = t
+		expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		stretch_mode = TextureRect.STRETCH_SCALE
+	func _ready() -> void:
+		UiKit.full(self)
+		modulate.a = 0.0
+		hud.player.hurt.connect(func(i: Dictionary) -> void: hit = 1.0 if i.kind == &"heavy" else maxf(hit, 0.62))
+	func _process(d: float) -> void:
+		hit = maxf(0.0, hit - d * 1.9)
+		var k := hud.player.hp / hud.player.max_hp
+		var low := smoothstep(0.35, 0.10, k) * (0.42 + 0.16 * sin(Time.get_ticks_msec() * 0.0075)) if Game.mode == Game.Mode.HORDE else 0.0
+		modulate.a = maxf(hit * hit * 0.85, low) if hud.player.alive else 0.85
+		visible = modulate.a > 0.004
+
+# =====================================================================================
+## Hordas: numero da onda, quantos faltam e os anuncios no alto da tela.
+class HordePanel extends Control:
+	const ROMAN := ["", "I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"]
+	var hud: Hud
+	var wait := 0.0
+	var title := ""
+	var sub := ""
+	var show_t := 0.0
+	var life := 3.0
+	var pop := 0.0
+	var _said := -1
+	func _init(h: Hud) -> void:
+		hud = h
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func _ready() -> void:
+		UiKit.full(self)
+		var h := hud.horde
+		h.breath.connect(func(s: float) -> void:
+			wait = s
+			if h.wave == 0: show_t = 0.0)          # partida nova: o anuncio da anterior nao fica
+		h.wave_started.connect(func(n: int, total: int) -> void:
+			wait = 0.0
+			_say("Última horda" if n == total else "Horda %s" % ROMAN[n], "O senhor da guerra atravessa o portão" if n == total else "Os portões se abrem"))
+		h.wave_cleared.connect(func(n: int, total: int) -> void:
+			if n < total: _say("Horda vencida", "Respire: a próxima vem aí"))
+		h.victory.connect(func() -> void: _say("Portões selados", "A praça é sua", 4.0))
+		h.defeat.connect(func() -> void: _say("Você caiu", "", 4.0))
+		h.count_changed.connect(func(_n: int) -> void: pop = 1.0)
+	func _say(t: String, s: String, time := 2.8) -> void:
+		title = t
+		sub = s
+		life = time
+		show_t = 0.001
+	func _process(d: float) -> void:
+		visible = Game.mode == Game.Mode.HORDE
+		if not visible: return
+		wait = maxf(0.0, wait - d)
+		pop = maxf(0.0, pop - d * 5.0)
+		if show_t > 0.0:
+			show_t += d
+			if show_t > life: show_t = 0.0
+		var n := ceili(wait)
+		if hud.horde.phase == Horde.Phase.BREATH and n <= 3 and n > 0 and n != _said:
+			_said = n
+			Sfx.play(&"count")
+		if n == 0: _said = -1
+		queue_redraw()
+	func _draw() -> void:
+		var h := hud.horde
+		var f := UiKit.font("title700")
+		var im := UiKit.font("impact")
+		var y := 150.0
+		var col: Color = h.rank.color
+		# linha fixa sob a vida: onda e inimigos restantes
+		var a := "Horda %d de %d" % [maxi(h.wave, 1), int(h.rank.waves)]
+		draw_string_outline(f, Vector2(152, y), a, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, 7, Color(0, 0, 0, 0.5))
+		draw_string(f, Vector2(152, y), a, HORIZONTAL_ALIGNMENT_LEFT, -1, 28, UiKit.IVORY)
+		var x := 152.0 + f.get_string_size(a, HORIZONTAL_ALIGNMENT_LEFT, -1, 28).x + 18.0
+		if h.phase == Horde.Phase.FIGHT:
+			var n := h.left()
+			var t := "%d %s" % [n, "inimigo" if n == 1 else "inimigos"]
+			draw_colored_polygon(UiKit.lozenge(Vector2(x, y - 9), 5.0 + 2.0 * pop, 8.0 + 3.0 * pop), UiKit.CRIMSON_HOT)
+			draw_string_outline(UiKit.font("bold"), Vector2(x + 16, y), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 25, 6, Color(0, 0, 0, 0.5))
+			draw_string(UiKit.font("bold"), Vector2(x + 16, y), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 25, UiKit.GOLD)
+		elif h.phase == Horde.Phase.BREATH:
+			var t := "próxima em %d" % ceili(wait)
+			draw_string_outline(UiKit.font("bold"), Vector2(x, y), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 25, 6, Color(0, 0, 0, 0.5))
+			draw_string(UiKit.font("bold"), Vector2(x, y), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 25, UiKit.GOLD)
+		if h.phase == Horde.Phase.BREATH and wait > 0.0 and wait <= 3.0:
+			var s := str(ceili(wait))
+			var k := 1.0 - fposmod(wait, 1.0)
+			var z := 1.0 + 0.6 * pow(1.0 - minf(k * 3.0, 1.0), 2.0)
+			var al := 1.0 - smoothstep(0.7, 1.0, k)
+			var w := im.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 150).x
+			draw_set_transform(Vector2(size.x * 0.5, size.y * 0.36), 0.0, Vector2(z, z))
+			draw_string_outline(im, Vector2(-w * 0.5, 50), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 150, 16, Color(0.03, 0.01, 0.02, 0.7 * al))
+			draw_string(im, Vector2(-w * 0.5, 50), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 150, Color(UiKit.IVORY, al))
+			draw_set_transform(Vector2.ZERO)
+		if show_t <= 0.0: return
+		var al := minf(show_t / 0.25, 1.0) * (1.0 - smoothstep(life - 0.6, life, show_t))
+		var logo := UiKit.font("logo")
+		var z := 1.0 + 0.18 * pow(1.0 - minf(show_t / 0.35, 1.0), 3.0)
+		var c := Vector2(size.x * 0.5, 232)
+		UiKit.draw_shade(self, Rect2(c.x - 620, c.y - 190, 1240, 340), al)
+		var w := logo.get_string_size(title, HORIZONTAL_ALIGNMENT_LEFT, -1, 112).x
+		draw_set_transform(c, 0.0, Vector2(z, z))
+		draw_string_outline(logo, Vector2(-w * 0.5, 0), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 112, 26, Color(col, 0.16 * al))
+		draw_string_outline(logo, Vector2(-w * 0.5, 0), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 112, 10, Color(0.02, 0.008, 0.012, 0.85 * al))
+		draw_string(logo, Vector2(-w * 0.5, 0), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 112, Color(UiKit.IVORY, al))
+		draw_set_transform(Vector2.ZERO)
+		var grow := minf(show_t / 0.5, 1.0)
+		for s: float in [-1.0, 1.0]: UiKit.draw_fade(self, c + Vector2(26 * s, 34), c + Vector2(380.0 * grow * s, 34), Color(UiKit.GOLD, 0.8 * al), 1.8)
+		draw_texture_rect(UiKit.art("gem_on"), Rect2(c + Vector2(-20, 14), Vector2(40, 40)), false, Color(1, 1, 1, al))
+		if sub == "": return
+		var sw := UiKit.font("title500").get_string_size(sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 32).x
+		draw_string_outline(UiKit.font("title500"), c + Vector2(-sw * 0.5, 84), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 32, 7, Color(0, 0, 0, 0.6 * al))
+		draw_string(UiKit.font("title500"), c + Vector2(-sw * 0.5, 84), sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 32, Color(UiKit.GOLD, al))
+
+# =====================================================================================
+class BossBar extends Control:
+	const W := 760.0
+	var hud: Hud
+	var chip := 1.0
+	var a := 0.0
+	var boss: Enemy
+	var _rail: UiKit.Frame
+	func _init(h: Hud) -> void:
+		hud = h
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func _ready() -> void:
+		set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+		offset_top = 28
+		_rail = UiKit.Frame.new("bar", 34.0, 0.0, 0.0)
+		_rail.fill = Color(0, 0, 0, 0)
+		_rail.fill_low = _rail.fill
+		_rail.scale = 1.35
+		hud.horde.boss_arrived.connect(func(e: Enemy) -> void:
+			boss = e
+			chip = 1.0)
+	func _process(d: float) -> void:
+		var on := boss != null and is_instance_valid(boss) and boss.visible and Game.mode == Game.Mode.HORDE
+		a = move_toward(a, 1.0 if on else 0.0, d * 1.6)
+		visible = a > 0.0
+		if on: chip = maxf(float(boss.hp) / boss.max_hp, lerpf(chip, float(boss.hp) / boss.max_hp, 1.0 - exp(-2.6 * d)))
+		if visible: queue_redraw()
+	func _draw() -> void:
+		if boss == null: return
+		var k := clampf(float(boss.hp) / boss.max_hp, 0.0, 1.0)
+		var f := UiKit.font("title900")
+		var t := boss.data.title()
+		var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 38).x
+		var x0 := maxf(-w * 0.5, 740.0 - get_viewport_rect().size.x * 0.5)     # em tela estreita, foge dos numeros da vida
+		UiKit.draw_shade(self, Rect2(x0 - w * 0.45, 0, w * 1.9, 104), a)        # o vitral vermelho fica bem atras do nome
+		draw_string_outline(f, Vector2(x0, 63), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 38, 9, Color(0.02, 0.0, 0.01, 0.75 * a))
+		draw_string(f, Vector2(x0, 63), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 38, Color(Enemy.THREAT[3], a))
+		var r := Rect2(-W * 0.5, 6, W, 17)
+		draw_rect(r.grow(2.0), Color(0.03, 0.012, 0.018, 0.9 * a))
+		draw_rect(Rect2(r.position, Vector2(W * chip, r.size.y)), Color(1.0, 0.8, 0.55, 0.85 * a))
+		var up := Color("ff4a3a") if boss.angry else UiKit.CRIMSON_HOT
+		if k > 0.0: draw_polygon(PackedVector2Array([r.position, r.position + Vector2(W * k, 0), r.position + Vector2(W * k, r.size.y), r.position + Vector2(0, r.size.y)]), PackedColorArray([Color(up, a), Color(up, a), Color(UiKit.CRIMSON.darkened(0.4), a), Color(UiKit.CRIMSON.darkened(0.4), a)]))
+		var x := r.position.x + W * boss.data.enrage_at        # onde ele entra em furia
+		draw_line(Vector2(x, r.position.y), Vector2(x, r.end.y), Color(UiKit.GOLD, 0.8 * a), 2.0)
+		_rail.tint = Color(1, 1, 1, a)
+		draw_style_box(_rail, r.grow_individual(32.0, 10.5, 32.0, 10.5))

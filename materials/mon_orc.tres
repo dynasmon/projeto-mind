@@ -1,0 +1,26 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/monster.gdshader" id="1_36goi"]
+[ext_resource type="Texture2D" path="res://assets/monsters/tex/orc_albedo.png" id="2_8hn0d"]
+[ext_resource type="Texture2D" path="res://assets/fx/noise.png" id="3_ofhut"]
+[ext_resource type="Texture2D" path="res://assets/monsters/tex/orc_normal.png" id="4_edf4s"]
+[ext_resource type="Texture2D" path="res://assets/monsters/tex/orc_orm.png" id="5_lrkli"]
+
+[resource]
+resource_name = "mon_orc"
+render_priority = 0
+shader = ExtResource("1_36goi")
+shader_parameter/use_palette = null
+shader_parameter/albedo_tex = ExtResource("2_8hn0d")
+shader_parameter/normal_tex = ExtResource("4_edf4s")
+shader_parameter/orm_tex = ExtResource("5_lrkli")
+shader_parameter/noise_tex = ExtResource("3_ofhut")
+shader_parameter/pal_color = null
+shader_parameter/pal_mr = null
+shader_parameter/tint = Color(0.58, 0.65, 0.55, 1)
+shader_parameter/desaturate = 0.24
+shader_parameter/paint_color = null
+shader_parameter/paint = null
+shader_parameter/glow_color = null
+shader_parameter/shadow_color = null
+shader_parameter/height = 1.94

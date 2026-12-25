@@ -35,25 +35,43 @@ func _ready() -> void:
 
 ## `reach`: do punho a ponta da lamina. O comprimento da arma inclui o cabo e jogaria o rastro para fora da espada.
 func begin(a: AttackData, w: WeaponData, reach: float) -> void:
-	if _pts.size() > 0: _pts.clear()
-	_color = a.color
-	_width = a.trail_width
+	open(a.color, a.trail_width)
 	_from = w.blade_from
 	_to = reach
 	# so' o corte deixa rastro: a armada do golpe fica de fora
 	var windup := a.duration * w.speed_mult * a.hit_fraction
 	_emit_from = _clock + windup * 0.42
 	_emit_until = _clock + windup + 0.13
+
+## Comeca um rastro agora, sem hora para acabar; `close` o solta.
+func open(color: Color, width: float) -> void:
+	_pts.clear()
+	_color = color
+	_width = width
+	_emit_from = _clock
+	_emit_until = INF
 	set_instance_shader_parameter(&"tint", _color)
 
+func close() -> void: _emit_until = minf(_emit_until, _clock)
+
+func wipe() -> void:
+	_pts.clear()
+	_mesh.clear_surfaces()
+
+func idle() -> bool: return _pts.is_empty() and _mesh.get_surface_count() == 0
+
 func sample(blade: Transform3D, player: Player, active: bool) -> void:
+	var y := blade.basis.y.normalized()
+	sample_line(blade.origin + y * _from, blade.origin + y * _to, player.get_global_transform_interpolated().origin + Vector3(0, 1.2, 0), active)
+
+## `c`: tronco de quem golpeia, o centro do arco.
+func sample_line(base: Vector3, tip: Vector3, c: Vector3, active: bool) -> void:
 	_clock += get_process_delta_time()
 	if active and _clock >= _emit_from and _clock < _emit_until:
-		var y := blade.basis.y.normalized()
 		var s := Sample.new()
-		s.tip = blade.origin + y * _to
-		s.base = blade.origin + y * _from
-		s.c = player.get_global_transform_interpolated().origin + Vector3(0, 1.2, 0)
+		s.tip = tip
+		s.base = base
+		s.c = c
 		s.t = _clock
 		if _pts.size() > 1 and _pts[-2].tip.distance_squared_to(s.tip) < MIN_STEP * MIN_STEP: _pts[-1] = s
 		else: _pts.append(s)

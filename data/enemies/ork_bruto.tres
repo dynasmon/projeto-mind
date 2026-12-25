@@ -1,0 +1,99 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_attack.gd" id="1_gmvho"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_data.gd" id="2_50fws"]
+
+[sub_resource type="Resource" id="Resource_lvdqa"]
+script = ExtResource("1_gmvho")
+id = &"esmagar"
+clip = &"slam"
+t_from = 0.12
+t_peak = 0.5
+t_hit = 0.785
+t_to = 1.5
+windup = 1.05
+recover = 1.0
+max_range = 3.3
+cooldown = 2.6
+weight = 1.6
+damage = 26
+kind = &"heavy"
+push = 8.0
+lunge = 0.7
+area = 1.9
+area_at = 2.3
+extra_hits = PackedFloat32Array()
+armor = true
+
+[sub_resource type="Resource" id="Resource_5dhv4"]
+script = ExtResource("1_gmvho")
+id = &"varrer"
+clip = &"sweep"
+t_from = 0.12
+t_peak = 0.38
+t_hit = 0.59
+t_to = 1.3
+windup = 0.82
+recover = 0.75
+max_range = 2.9
+cooldown = 2.2
+damage = 17
+reach = 2.75
+arc = 88.0
+push = 6.5
+lunge = 0.7
+extra_hits = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_560h3"]
+script = ExtResource("1_gmvho")
+id = &"fender"
+clip = &"cleave"
+t_from = 0.26
+t_peak = 0.41
+t_hit = 0.545
+t_to = 1.45
+windup = 0.92
+recover = 0.9
+max_range = 3.2
+cooldown = 4.0
+damage = 22
+kind = &"heavy"
+reach = 2.95
+arc = 64.0
+push = 7.0
+lunge = 0.9
+extra_hits = PackedFloat32Array()
+
+[resource]
+script = ExtResource("2_50fws")
+id = &"ork_bruto"
+display_name = "Ork"
+role = "Bruto"
+threat = 2
+model = "ork_bruto"
+anims = "orc_anims"
+scale = 1.22
+tip_r = Vector3(0.067, 1.276, -0.032)
+paint = 0.35
+eye_color = Color(1, 0.3529412, 0.10980392, 1)
+max_hp = 330
+radius = 0.78
+tall = 2.32
+girth = 0.42
+weight = 0.55
+poise = 95.0
+stagger_time = 0.6
+speed = 3.1
+accel = 5.5
+turn_rate = 4.2
+keep_max = 1.9
+wait_radius = 4.2
+run_clip = &"polearm_run"
+run_speed = 4.6
+cheer_clip = &"roar"
+attacks = Array[ExtResource("1_gmvho")]([SubResource("Resource_lvdqa"), SubResource("Resource_5dhv4"), SubResource("Resource_560h3")])
+patience = Vector2(0.6, 1.5)
+cost = 4
+essence = 11.0
+voice = &"ork"
+step = &"ork_step"

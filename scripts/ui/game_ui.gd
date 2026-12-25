@@ -8,6 +8,7 @@ var _loading: LoadingScreen
 var _menu: MainMenu
 var _pause: PauseMenu
 var _inventory: InventoryMenu
+var _result: ResultMenu
 var _sub: Control                            ## opcoes ou creditos por cima de outra tela
 var _fade: ColorRect
 var _toast: Label
@@ -51,7 +52,7 @@ func set_loading(v: float) -> void:
 
 func bind(m: Node) -> void:
 	main = m
-	hud = Hud.new(m.player, m.camera, m.dummies)
+	hud = Hud.new(m.player, m.camera, m.dummies, m.horde)
 	hud.visible = false
 	add_child(hud)
 	move_child(hud, 0)
@@ -67,6 +68,9 @@ func _on_state(s: Game.State) -> void:
 	if s != Game.State.INVENTORY and _inventory:
 		_inventory.queue_free()
 		_inventory = null
+	if s != Game.State.RESULT and _result:
+		_result.queue_free()
+		_result = null
 	if s != Game.State.MENU and _menu:
 		_menu.leave()
 		_menu = null
@@ -75,6 +79,7 @@ func _on_state(s: Game.State) -> void:
 		Game.State.MENU: _open_menu()
 		Game.State.PAUSED: _open_pause()
 		Game.State.INVENTORY: _open_inventory()
+		Game.State.RESULT: _open_result()
 
 func _end_loading() -> void:
 	var l := _loading
@@ -97,9 +102,10 @@ func transition(action: Callable) -> void:
 # --- telas -------------------------------------------------------------------------
 func _open_menu() -> void:
 	_menu = MainMenu.new()
-	_menu.start.connect(func() -> void:
+	_menu.start.connect(_open_sub.bind("portoes"))
+	_menu.training.connect(func() -> void:
 		Sfx.play(&"ui_start")
-		main.start_game())
+		main.start_training())
 	_menu.options.connect(_open_sub.bind("opcoes"))
 	_menu.credits.connect(_open_sub.bind("creditos"))
 	_menu.quit.connect(func() -> void: transition(main.quit))
@@ -118,6 +124,14 @@ func _open_pause() -> void:
 	add_child(_pause)
 	move_child(_pause, 1)
 
+func _open_result() -> void:
+	_result = ResultMenu.new(main)
+	_result.again.connect(func() -> void: transition(func() -> void: main.start_horde(Game.difficulty, true)))
+	_result.change.connect(_open_sub.bind("portoes"))
+	_result.to_menu.connect(func() -> void: transition(main.show_menu))
+	add_child(_result)
+	move_child(_result, 1)
+
 func _open_inventory() -> void:
 	_inventory = InventoryMenu.new(main.player, main.camera)
 	_inventory.closed.connect(main.close_inventory)
@@ -126,8 +140,19 @@ func _open_inventory() -> void:
 
 func _open_sub(id: String) -> void:
 	if _sub: return
-	var under: Control = _menu if _menu else _pause
-	_sub = OptionsMenu.new() if id == "opcoes" else CreditsScreen.new()
+	var under: Control = _menu if _menu else (_result if _result else _pause)
+	match id:
+		"opcoes": _sub = OptionsMenu.new()
+		"creditos": _sub = CreditsScreen.new()
+		"portoes":
+			_sub = GateMenu.new(main.player)
+			(_sub as GateMenu).chosen.connect(func(level: int) -> void:
+				var from_result := Game.state == Game.State.RESULT
+				_sub.queue_free()
+				_sub = null
+				Sfx.play(&"ui_start")
+				if from_result: transition(func() -> void: main.start_horde(level, true))
+				else: main.start_horde(level))
 	under.visible = false
 	under.process_mode = Node.PROCESS_MODE_DISABLED
 	_sub.connect("closed", func() -> void:
@@ -138,9 +163,6 @@ func _open_sub(id: String) -> void:
 			under.call("focus"))
 	add_child(_sub)
 	move_child(_sub, get_child_count() - 1)
-
-func open_options() -> void: _open_sub("opcoes")
-func open_credits() -> void: _open_sub("creditos")
 
 # --- avisos ------------------------------------------------------------------------
 func toast(t: String) -> void:

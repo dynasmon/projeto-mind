@@ -12,7 +12,7 @@ var camera: CameraRig
 var presentation: Presentation
 var ui: GameUI
 var dummies: Array[Dummy] = []
-var ready_to_play := false
+var horde: Horde
 
 signal loaded
 
@@ -36,8 +36,8 @@ func _load() -> void:
 			await get_tree().process_frame
 	await _build()
 	await _warm_up()
-	ready_to_play = true
-	if "--jogar" in OS.get_cmdline_user_args(): start_game(true)
+	if "--jogar" in OS.get_cmdline_user_args(): start_training(true)
+	elif "--hordas" in OS.get_cmdline_user_args(): start_horde(Game.difficulty, true)
 	else: show_menu(true)
 	loaded.emit()
 
@@ -71,6 +71,13 @@ func _build() -> void:
 		add_child(d)
 		dummies.append(d)
 		presentation.watch(d)
+	horde = Horde.new()
+	horde.name = "Hordas"
+	add_child(horde)
+	horde.setup(player)
+	horde.victory.connect(_on_over.bind(true))
+	horde.defeat.connect(_on_over.bind(false))
+	presentation.watch_horde(horde)
 	Settings.attach_world(world)
 	Sfx.preload_bank()
 	ui.bind(self)
@@ -81,15 +88,22 @@ func _build() -> void:
 func _warm_up() -> void:
 	Fx.build()
 	Fx.build_ghosts(player)
+	SpellFx.build()
+	horde.warm_up()
 	var steps := 5
 	for i in steps:
-		if i == 0: Fx.warm_up(camera.cam, player)
+		if i == 0:
+			Fx.warm_up(camera.cam, player)
+			horde.show_all(camera.cam)
+			SpellFx.warm_up(camera.cam)
 		camera.yaw = TAU * i / steps
 		camera.snap()
 		await get_tree().process_frame
 		ui.set_loading(0.88 + 0.12 * (i + 1) / steps)
 	for i in 3: await get_tree().process_frame
 	Fx.clear()
+	SpellFx.clear()
+	horde.stop()
 	await Settings.autotune()
 	camera.yaw = player.yaw
 	camera.snap()
@@ -97,7 +111,9 @@ func _warm_up() -> void:
 
 # --- estados -------------------------------------------------------------------------
 func show_menu(first := false) -> void:
+	horde.stop()
 	_reset_player()
+	_show_dummies(false)
 	player.control_enabled = false
 	player.showcase = true
 	camera.set_mode(CameraRig.Mode.MENU)
@@ -106,16 +122,50 @@ func show_menu(first := false) -> void:
 	Sfx.muffle(false)
 	Sfx.music(&"menu", 2.5)
 
-func start_game(instant := false) -> void:
+## Hordas: os inimigos saem dos portais. `level` e' o indice em Horde.RANKS.
+func start_horde(level: int, instant := false) -> void:
+	Game.mode = Game.Mode.HORDE
+	Game.difficulty = level
+	_begin(instant)
+	horde.start(level)
+
+## Treino: os quatro bonecos e a lista de licoes.
+func start_training(instant := false) -> void:
+	Game.mode = Game.Mode.TRAINING
+	_begin(instant)
+
+func start_game(instant := false) -> void: start_training(instant)
+
+func _begin(instant: bool) -> void:
+	horde.stop()
+	_reset_player()
 	Game.reset_run()
+	_show_dummies(Game.mode == Game.Mode.TRAINING)
 	player.showcase = false
 	camera.yaw = player.yaw
 	camera.pitch = 0.12
-	camera.set_mode(CameraRig.Mode.FOLLOW, 1.5)      # a camera do menu desliza ate as costas do personagem
+	camera.set_mode(CameraRig.Mode.FOLLOW, 1.5)      # a camera do menu desliza ate' as costas do personagem
 	if instant: camera.snap()
 	Game.set_state(Game.State.PLAYING)
 	player.control_enabled = true
+	Sfx.muffle(false)
 	Sfx.music(&"combo", 2.0)
+
+## Os bonecos so' existem no treino: nas hordas somem, sem colisao e fora da lista de alvos.
+func _show_dummies(on: bool) -> void:
+	for d in dummies: d.set_present(on)
+
+## Fim de uma partida de hordas. A cena continua por um instante antes do resultado.
+func _on_over(won: bool) -> void:
+	Game.victory = won
+	player.control_enabled = false if not won else player.control_enabled
+	Settings.record_run(Game.difficulty, horde.wave if won else horde.wave - 1, won, Game.play_time, player.combat.best_combo)
+	await get_tree().create_timer(2.6 if won else 2.2, false).timeout
+	if Game.state != Game.State.PLAYING or horde.phase != Horde.Phase.OVER: return
+	player.control_enabled = false
+	Game.set_state(Game.State.RESULT)
+	Sfx.muffle(true)
+	Sfx.play(&"victory" if won else &"defeat")
 
 func pause() -> void:
 	if Game.state != Game.State.PLAYING: return
@@ -131,7 +181,7 @@ func resume() -> void:
 	_give_control()
 
 func open_inventory() -> void:
-	if Game.state != Game.State.PLAYING or not player.is_on_floor(): return
+	if Game.state != Game.State.PLAYING or not player.is_on_floor() or not player.alive or player.ghost: return
 	player.control_enabled = false
 	player.showcase = true
 	player.velocity = Vector3.ZERO
@@ -169,12 +219,19 @@ func _give_control() -> void:
 func _reset_player() -> void:
 	var spawn: Marker3D = world.get_node("Marcadores/InicioJogador")
 	player.process_mode = Node.PROCESS_MODE_INHERIT
+	for k: CombatKit in player.combat.kits.values(): k.halt()
 	player.teleport(spawn.global_position, 0.0)
+	player.revive()
 	player.combat.draw_sword(false)
-	player.animator.cancel()
 	Fx.clear()
+	SpellFx.clear()
 
 func restart() -> void:
+	if Game.mode == Game.Mode.HORDE:
+		start_horde(Game.difficulty, true)
+		Sfx.relax()
+		Game.state_changed.emit(Game.state)
+		return
 	Game.reset_run()
 	_reset_player()
 	camera.yaw = player.yaw
@@ -205,10 +262,12 @@ func _unhandled_input(e: InputEvent) -> void:
 		elif e.is_action_pressed(&"weapon_next"): _cycle_weapon(1)
 		elif e.is_action_pressed(&"weapon_prev"): _cycle_weapon(-1)
 
+## A roda percorre so' as armas da classe atual; a classe se troca no arsenal.
 func _cycle_weapon(step: int) -> void:
-	var ids := player.weapons.keys()
-	var i := (ids.find(player.weapon.id) + step + ids.size()) % ids.size()
-	player.equip(ids[i])
+	if player.ghost or not player.alive: return
+	var list := player.arsenal()
+	player.equip(list[posmod(list.find(player.weapon) + step, list.size())].id)
+	Settings.set_value(Player.CLASSES[player.class_id].setting, String(player.weapon.id))
 	Sfx.play(&"ui_equip")
 	ui.toast(player.weapon.display_name)
 

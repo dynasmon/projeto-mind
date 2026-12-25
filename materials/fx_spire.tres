@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/fx_mesh.gdshader" id="1_m332e"]
+[ext_resource type="Texture2D" path="res://assets/fx/noise.png" id="2_ot653"]
+
+[resource]
+resource_name = "fx_spire"
+render_priority = 0
+shader = ExtResource("1_m332e")
+shader_parameter/noise_tex = ExtResource("2_ot653")
+shader_parameter/body = Color(0.018, 0.018, 0.024, 1)
+shader_parameter/gloss = 0.55
+shader_parameter/veins = 0.55
+shader_parameter/glow = 0.34
+shader_parameter/span = 5.6
+shader_parameter/rises = null

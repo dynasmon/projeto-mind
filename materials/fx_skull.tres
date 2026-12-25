@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/fx_skull.gdshader" id="1_fx_skull"]
+[ext_resource type="Texture2D" path="res://assets/fx/noise.png" id="2_fx_skull"]
+
+[resource]
+resource_name = "fx_skull"
+render_priority = 0
+shader = ExtResource("1_fx_skull")
+shader_parameter/noise_tex = ExtResource("2_fx_skull")

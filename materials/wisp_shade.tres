@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/wisp.gdshader" id="1_fhox6"]
+[ext_resource type="Texture2D" path="res://assets/fx/noise.png" id="2_065pm"]
+
+[resource]
+resource_name = "wisp_shade"
+render_priority = 0
+shader = ExtResource("1_fhox6")
+shader_parameter/noise_tex = ExtResource("2_065pm")
+shader_parameter/energy = 1.5
+shader_parameter/dark = 1.0
+shader_parameter/soft = 0.7

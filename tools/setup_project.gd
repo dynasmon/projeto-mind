@@ -53,6 +53,7 @@ func _init() -> void:
 	action("skill_2", [key(KEY_2), pad(JOY_BUTTON_LEFT_SHOULDER)])
 	action("skill_3", [key(KEY_3), pad(JOY_BUTTON_DPAD_UP)])
 	action("skill_q", [key(KEY_Q), pad(JOY_BUTTON_Y)])
+	action("special", [key(KEY_R), pad(JOY_BUTTON_LEFT_STICK)])
 	action("weapon_next", [mouse(MOUSE_BUTTON_WHEEL_DOWN), pad(JOY_BUTTON_DPAD_RIGHT)])
 	action("weapon_prev", [mouse(MOUSE_BUTTON_WHEEL_UP), pad(JOY_BUTTON_DPAD_LEFT)])
 	action("inventory", [key(KEY_I), key(KEY_TAB), pad(JOY_BUTTON_BACK)])
@@ -65,9 +66,9 @@ func _init() -> void:
 	# o Godot nao liga A e B do controle aos menus por padrao
 	action("ui_accept", [symbol(KEY_ENTER), symbol(KEY_KP_ENTER), symbol(KEY_SPACE), pad(JOY_BUTTON_A)], 0.5)
 	action("ui_cancel", [symbol(KEY_ESCAPE), pad(JOY_BUTTON_B)], 0.5)
-	var auto := {"Settings": "res://scripts/core/settings.gd", "Game": "res://scripts/core/game.gd", "Sfx": "res://scripts/core/sfx.gd", "Fx": "res://scripts/fx/fx.gd"}
+	var auto := {"Settings": "res://scripts/core/settings.gd", "Game": "res://scripts/core/game.gd", "Sfx": "res://scripts/core/sfx.gd", "Fx": "res://scripts/fx/fx.gd", "SpellFx": "res://scripts/fx/spell_fx.gd"}
 	# Sfx antes de Settings: os volumes salvos precisam dos barramentos prontos
-	for id: String in ["Sfx", "Settings", "Game", "Fx"]:
+	for id: String in ["Sfx", "Settings", "Game", "Fx", "SpellFx"]:
 		ProjectSettings.set_setting("autoload/" + id, null)
 		ProjectSettings.set_setting("autoload/" + id, "*" + String(auto[id]))
 	var s := {
@@ -100,7 +101,7 @@ func _init() -> void:
 		"physics/common/physics_interpolation": true,
 		"layer_names/3d_physics/layer_1": "Mundo",
 		"layer_names/3d_physics/layer_2": "Jogador",
-		"layer_names/3d_physics/layer_3": "Bonecos",
+		"layer_names/3d_physics/layer_3": "Alvos",
 		"layer_names/3d_physics/layer_4": "Bloqueia camera",
 		"layer_names/3d_physics/layer_5": "Parede agarravel",
 		"layer_names/3d_render/layer_1": "Objetos",

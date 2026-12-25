@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/eclipse.gdshader" id="1_je3ot"]
+[ext_resource type="Texture2D" path="res://assets/fx/noise.png" id="2_g874a"]
+
+[resource]
+resource_name = "eclipse"
+render_priority = 0
+shader = ExtResource("1_je3ot")
+shader_parameter/noise_tex = ExtResource("2_g874a")
+shader_parameter/energy = null

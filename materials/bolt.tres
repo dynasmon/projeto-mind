@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/bolt.gdshader" id="1_trv2p"]
+[ext_resource type="Texture2D" path="res://assets/fx/noise.png" id="2_lawqf"]
+
+[resource]
+resource_name = "bolt"
+render_priority = 0
+shader = ExtResource("1_trv2p")
+shader_parameter/noise_tex = ExtResource("2_lawqf")
+shader_parameter/energy = null

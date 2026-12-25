@@ -1,0 +1,68 @@
+[gd_resource type="Resource" script_class="EnemyData" format=3]
+
+[ext_resource type="Script" path="res://scripts/enemies/enemy_attack.gd" id="1_maco2"]
+[ext_resource type="Script" path="res://scripts/enemies/enemy_data.gd" id="2_of7wa"]
+
+[sub_resource type="Resource" id="Resource_yyi42"]
+script = ExtResource("1_maco2")
+id = &"lancada"
+clip = &"thrust"
+t_from = 0.06
+t_peak = 0.22
+t_hit = 0.42
+t_to = 1.0
+windup = 0.62
+recover = 0.62
+max_range = 2.8
+cooldown = 1.3
+weight = 2.0
+damage = 11
+reach = 2.2
+arc = 26.0
+push = 4.0
+lunge = 1.3
+aim_up = 28.0
+extra_hits = PackedFloat32Array()
+
+[sub_resource type="Resource" id="Resource_kdocb"]
+script = ExtResource("1_maco2")
+id = &"varrida"
+clip = &"sweep"
+t_from = 0.12
+t_peak = 0.38
+t_hit = 0.59
+t_to = 1.3
+windup = 0.66
+recover = 0.65
+max_range = 2.2
+cooldown = 3.2
+damage = 9
+arc = 95.0
+push = 3.5
+lunge = 0.7
+extra_hits = PackedFloat32Array()
+
+[resource]
+script = ExtResource("2_of7wa")
+id = &"goblin_lanceiro"
+display_name = "Goblin"
+role = "Lanceiro"
+model = "goblin_lanceiro"
+anims = "goblin_anims"
+sole = 0.129
+tip_r = Vector3(0, 1.24, -0.001)
+tint = Color(0.92, 0.96, 0.88, 1)
+eye_color = Color(1, 0.5411765, 0.10980392, 1)
+max_hp = 92
+tall = 1.42
+poise = 24.0
+speed = 4.4
+keep_max = 2.0
+idle_clip = &"spear_idle"
+walk_clip = &"spear_run"
+walk_speed = 2.5
+run_clip = &"spear_run"
+run_speed = 2.5
+attacks = Array[ExtResource("1_maco2")]([SubResource("Resource_yyi42"), SubResource("Resource_kdocb")])
+patience = Vector2(0.7, 1.6)
+cost = 2

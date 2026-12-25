@@ -109,9 +109,10 @@ func _game() -> Array:
 		SettingRow.toggle("game/training", "Lista de treino", "Mostra as lições no canto da tela."),
 		SettingRow.toggle("game/aim_assist", "Ajuda de mira nos golpes", "Vira o personagem até 40° para o alvo mais próximo da câmera."),
 		SettingRow.toggle("game/damage_numbers", "Números de dano"),
+		SettingRow.toggle("game/blood", "Sangue", "Desligado, os golpes soltam sombra em vez de sangue."),
 		SettingRow.toggle("game/hitstop", "Pausa de impacto", "Congela a ação por alguns centésimos em golpes fortes."),
 		SettingRow.slider("game/shake", "Tremor de câmera", 0.0, 1.5, 0.1, _pct, "Zero desliga por completo."),
-		SettingRow.toggle("game/screen_fx", "Efeitos de tela", "Aberração cromática e linhas de velocidade."),
+		SettingRow.toggle("game/screen_fx", "Efeitos de tela", "Aberração cromática, linhas de velocidade e a tela que se estilhaça nos especiais."),
 		SettingRow.toggle("game/flashes", "Relâmpagos fortes", "Desligue se tiver sensibilidade à luz."),
 	]
 

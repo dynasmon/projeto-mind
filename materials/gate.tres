@@ -1,0 +1,15 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/gate.gdshader" id="1_vun3v"]
+[ext_resource type="Texture2D" path="res://assets/fx/noise.png" id="2_0p15m"]
+
+[resource]
+resource_name = "gate"
+render_priority = 0
+shader = ExtResource("1_vun3v")
+shader_parameter/noise_tex = ExtResource("2_0p15m")
+shader_parameter/tint = null
+shader_parameter/energy = null
+shader_parameter/open = null
+shader_parameter/surge = null
+shader_parameter/eye = null

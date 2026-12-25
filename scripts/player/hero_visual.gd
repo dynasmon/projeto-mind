@@ -7,7 +7,11 @@ enum Item { SHIRT = 1, TERNO = 2, COAT = 4, TROUSERS = 8, BOOTS = 16, GLOVES = 3
 
 const HERO := preload("res://assets/hero/hero.glb")
 const ANIMS := preload("res://assets/hero/hero_anims.glb")
+const MAGIC_ANIMS := preload("res://assets/hero/hero_magic_anims.glb")
 const WEAPONS := preload("res://assets/weapons/weapons.glb")
+const STAFF := preload("res://assets/weapons/mage_staff.glb")
+const HANDS := preload("res://assets/weapons/mage_hands.glb")
+const STAFF_SCALE := 0.88
 const DYNAMIC_LAYER := 4                 ## fora da sonda de reflexao; ainda projeta sombra da lua
 
 ## Catalogo de aparencia do prototipo original (js/equipment.js), agora de verdade.
@@ -30,9 +34,13 @@ var hand_sword: MeshInstance3D
 var back_sword: MeshInstance3D
 var hand_guns: Array[MeshInstance3D] = []      ## [esquerda preta, direita cromada]
 var holster_guns: Array[MeshInstance3D] = []
+var hand_staff: MeshInstance3D
+var back_staff: MeshInstance3D
+var ring: MeshInstance3D                       ## anel e correntes na mao esquerda
+var glove: MeshInstance3D                      ## manopla na mao direita
+var class_id: StringName = &"guerreiro"
 
 var _meshes := {}
-var _springs: Array[SpringBoneSimulator3D] = []
 var _hair_springs: SpringBoneSimulator3D
 var _coat_springs: SpringBoneSimulator3D
 var _tail_springs: SpringBoneSimulator3D
@@ -58,7 +66,13 @@ func _setup_animations(h: Node) -> void:
 	var src: AnimationPlayer = a.get_node("AnimationPlayer")
 	anim = AnimationPlayer.new()
 	anim.name = "AnimationPlayer"
-	anim.add_animation_library(&"", src.get_animation_library(&""))
+	var lib := src.get_animation_library(&"")
+	var extra := MAGIC_ANIMS.instantiate()
+	var magic := (extra.get_node("AnimationPlayer") as AnimationPlayer).get_animation_library(&"")
+	for id in magic.get_animation_list():
+		if not lib.has_animation(id): lib.add_animation(id, magic.get_animation(id))
+	extra.free()
+	anim.add_animation_library(&"", lib)
 	h.add_child(anim)
 	anim.root_node = anim.get_path_to(h)
 	anim.playback_default_blend_time = 0.15
@@ -88,11 +102,12 @@ func dress(o: Dictionary) -> void:
 	if o.boots:
 		on["boots"] = true
 		bits |= Item.BOOTS
-	if o.gloves:
+	var mage := class_id == &"mago"
+	if o.gloves and not mage:                # a manopla e o anel ocupam as maos do mago
 		on["gloves"] = true
 		bits |= Item.GLOVES
 	if o.hair != "careca": on["hair_" + String(o.hair)] = true
-	if o.holster: on["holster"] = true
+	if o.holster and not mage: on["holster"] = true
 	visible_meshes.clear()
 	for p in parts:
 		var vis: bool = on.has(p.id) and (int(p.hide) & bits) == 0
@@ -101,11 +116,6 @@ func dress(o: Dictionary) -> void:
 	if _hair_springs: _hair_springs.active = o.hair in ["long", "mid"]
 	if _coat_springs: _coat_springs.active = o.chest == "sobretudo"
 	if _tail_springs: _tail_springs.active = o.chest == "terno"
-
-func set_flash(color: Color, amount: float) -> void:
-	for m in visible_meshes:
-		m.set_instance_shader_parameter(&"flash_color", color)
-		m.set_instance_shader_parameter(&"flash", amount)
 
 # --- armas ---------------------------------------------------------------------
 func _socket(bone: String) -> BoneAttachment3D:
@@ -132,13 +142,67 @@ func _setup_weapons() -> void:
 	holster_guns = [_weapon_node(_socket("holster_l"), "pistol_black"), _weapon_node(_socket("holster_r"), "pistol_chrome")]
 	for g in hand_guns: g.visible = false
 	hand_sword.visible = false
+	_setup_foci()
+
+## Focos do mago: o cajado vai em soquete; anel e manopla sao malhas presas aos ossos dos dedos.
+func _setup_foci() -> void:
+	var s := STAFF.instantiate()
+	var mesh: Mesh = (s.find_children("*", "MeshInstance3D", true, false)[0] as MeshInstance3D).mesh
+	s.free()
+	_meshes["cajado"] = mesh
+	hand_staff = _weapon_node(hand_sword.get_parent(), "cajado")
+	back_staff = _weapon_node(back_sword.get_parent(), "cajado")
+	var base := load("res://materials/weapon.tres") as ShaderMaterial
+	var dye := func(c: Color) -> ShaderMaterial:
+		var m := base.duplicate() as ShaderMaterial
+		m.set_shader_parameter(&"rune_color", c)
+		return m
+	var moon: ShaderMaterial = dye.call(Color(0.42, 0.62, 1.0))
+	for m: MeshInstance3D in [hand_staff, back_staff]:
+		m.material_override = moon
+		m.scale = Vector3.ONE * STAFF_SCALE
+		m.visible = false
+	# nas costas a lua fica sobre o ombro direito, com a haste mais em pe' que a espada e rente ao corpo
+	var lean := Basis(Vector3.BACK, deg_to_rad(18.0))
+	var lay := Basis(lean.x, deg_to_rad(-9.0)) * lean
+	back_staff.transform = Transform3D(lay * Basis(Vector3.BACK, PI).scaled(Vector3.ONE * STAFF_SCALE), lay.y * 0.42 - Vector3(0, 0, 0.03))
+	var h := HANDS.instantiate()
+	for m: MeshInstance3D in h.find_children("*", "MeshInstance3D", true, false):
+		var id := String(m.name)
+		m.get_parent().remove_child(m)
+		m.owner = null
+		skeleton.add_child(m)
+		m.skeleton = NodePath("..")
+		m.layers = DYNAMIC_LAYER
+		m.visible = false
+		if id.begins_with("luva"):
+			glove = m
+			m.material_override = dye.call(Color(0.52, 0.20, 1.0))
+		else:
+			ring = m
+			m.material_override = dye.call(Color(1.0, 0.05, 0.10))
+	h.free()
+
+## Mostra o equipamento da classe. Quem alterna mao e costas a cada quadro e' o kit de combate.
+func set_loadout(c: StringName, w: WeaponData) -> void:
+	class_id = c
+	var mage := c == &"mago"
+	if not mage: set_sword(w.mesh_name)
+	for m: MeshInstance3D in [hand_sword, back_sword, hand_staff, back_staff] + hand_guns + holster_guns: m.visible = false
+	ring.visible = mage
+	glove.visible = mage
+	dress(look)
+
+## Ponto de onde sai a magia de cada foco.
+func focus_point(id: StringName) -> Vector3:
+	match id:
+		&"staff": return hand_staff.global_transform * Vector3(0, 0.985, 0)
+		&"ring": return bone_position(&"middle_01_l")
+	return bone_position(&"middle_01_r")
 
 func set_sword(mesh_name: String) -> void:
 	hand_sword.mesh = _meshes.get(mesh_name)
 	back_sword.mesh = _meshes.get(mesh_name)
-
-func mesh_of(id: String) -> Mesh:
-	return _meshes.get(id)
 
 ## A lamina como ela aparece na tela neste quadro (sobe em +Y a partir do punho): a pose atual
 ## sobre o corpo interpolado. So' vale depois de `skeleton_updated`; antes, a pose e' a do quadro anterior.
@@ -170,7 +234,6 @@ func _spring(id: String) -> SpringBoneSimulator3D:
 	var s := SpringBoneSimulator3D.new()
 	s.name = id
 	skeleton.add_child(s)
-	_springs.append(s)
 	return s
 
 func _chain(s: SpringBoneSimulator3D, i: int, root_bone: String, end_bone: String, stiffness: float, drag: float, gravity: float, radius: float) -> void:
@@ -207,6 +270,3 @@ func _setup_springs() -> void:
 			_capsule(s, "thigh_" + side, 0.105, 0.56, Vector3(0, 0.24, 0))
 			_capsule(s, "calf_" + side, 0.080, 0.50, Vector3(0, 0.22, 0))
 		_capsule(s, "pelvis", 0.150, 0.34, Vector3(0, 0.02, 0))
-
-func reset_springs() -> void:
-	for s in _springs: s.reset()

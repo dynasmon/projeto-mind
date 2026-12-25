@@ -3,6 +3,7 @@ extends Control
 ## Menu principal: uma janela ogival da catedral aberta sobre a praca ao vivo.
 
 signal start
+signal training
 signal options
 signal credits
 signal quit
@@ -37,7 +38,7 @@ func _ready() -> void:
 	v.add_child(_title)
 	var rule := UiKit.Rule.new(64, true)
 	v.add_child(rule)
-	for it: Array in [["Jogar", start], ["Opções", options], ["Créditos", credits], ["Sair", quit]]:
+	for it: Array in [["Jogar", start], ["Treino", training], ["Opções", options], ["Créditos", credits], ["Sair", quit]]:
 		var b := UiKit.Item.new(it[0])
 		b.pressed.connect((it[1] as Signal).emit)
 		v.add_child(b)

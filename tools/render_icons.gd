@@ -44,7 +44,14 @@ func _run() -> void:
 	vp.add_child(cam)
 	cam.current = true
 	var src: Node = (load("res://assets/weapons/weapons.glb") as PackedScene).instantiate()
-	for id: String in ["sword_1m", "sword_2m", "sword_heavy", "pistols"]:
+	var mage := {}                             # focos do Mago: malha solta, na pose de repouso
+	for f: String in ["mage_staff", "mage_hands"]:
+		var n: Node = (load("res://assets/weapons/%s.glb" % f) as PackedScene).instantiate()
+		for m: MeshInstance3D in n.find_children("*", "MeshInstance3D", true, false): mage[String(m.name)] = m.mesh
+		n.free()
+	var only := OS.get_cmdline_user_args()
+	for id: String in ["sword_1m", "sword_2m", "sword_heavy", "pistols", "cajado", "anel", "luva"]:
+		if not only.is_empty() and not id in only: continue
 		var hold := Node3D.new()
 		vp.add_child(hold)
 		var box := AABB()
@@ -55,6 +62,14 @@ func _run() -> void:
 				m.position = Vector3(0.10 * i, -0.035 * i, 0.06 * i)
 				hold.add_child(m)
 			box = AABB(Vector3(-0.12, -0.17, -0.1), Vector3(0.50, 0.27, 0.2))
+		elif mage.has(id):
+			var m := MeshInstance3D.new()
+			m.mesh = mage[id]
+			m.basis = {"cajado": Basis(Vector3.BACK, PI * 0.5), "anel": Basis(Vector3.BACK, 0.62) * Basis.from_euler(Vector3(-PI * 0.5, 0, -PI * 0.5)), "luva": Basis(Vector3.BACK, -0.72) * Basis.from_euler(Vector3(PI * 0.5, 0, -PI * 0.5))}[id]
+			env.ambient_light_energy = 1.5            # ferro escuro sobre cartao escuro: precisa de mais luz
+			for l in vp.find_children("*", "DirectionalLight3D", false, false): l.light_energy = 6.5
+			hold.add_child(m)
+			box = _tight(m)
 		else:
 			var m := MeshInstance3D.new()
 			m.mesh = (src.find_child(id, true, false) as MeshInstance3D).mesh
@@ -66,7 +81,7 @@ func _run() -> void:
 		var c := box.get_center()
 		var w := box.size.x * 1.06
 		var h := maxf(box.size.y * 1.12, w / 7.0)
-		vp.size = Vector2i(int(1024.0 if id != "pistols" else 420.0), 0)
+		vp.size = Vector2i(int({"pistols": 420.0, "anel": 300.0, "luva": 420.0}.get(id, 1024.0)), 0)
 		vp.size.y = int(vp.size.x * h / w)
 		cam.size = h
 		cam.position = c + Vector3(0, 0, 4)
@@ -79,3 +94,15 @@ func _run() -> void:
 		hold.queue_free()
 		await process_frame
 	quit()
+
+## Caixa justa da malha ja' girada: a caixa do motor cresce demais quando o objeto esta' inclinado.
+func _tight(m: MeshInstance3D) -> AABB:
+	var b := AABB()
+	var first := true
+	for i in m.mesh.get_surface_count():
+		for v: Vector3 in m.mesh.surface_get_arrays(i)[Mesh.ARRAY_VERTEX]:
+			var q := m.transform * v
+			if first: b = AABB(q, Vector3.ZERO)
+			first = false
+			b = b.expand(q)
+	return b

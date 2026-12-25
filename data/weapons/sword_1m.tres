@@ -120,6 +120,8 @@ trail_width = 1.4
 [resource]
 script = ExtResource("2_dxtjs")
 id = &"sword_1m"
+kind_label = "Uma mão"
+bars = PackedFloat32Array()
 display_name = "Espada 1M"
 description = "Lâmina reta de uma mão. Golpes rápidos e recuperação curta: ideal para manter o contador de acertos vivo."
 mesh_name = "sword_1m"

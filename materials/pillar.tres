@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/pillar.gdshader" id="1_8x7yv"]
+[ext_resource type="Texture2D" path="res://assets/fx/noise.png" id="2_j3sgk"]
+
+[resource]
+resource_name = "pillar"
+render_priority = 0
+shader = ExtResource("1_8x7yv")
+shader_parameter/noise_tex = ExtResource("2_j3sgk")
+shader_parameter/energy = null

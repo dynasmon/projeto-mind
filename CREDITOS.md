@@ -1,6 +1,6 @@
 # Créditos e licenças
 
-Projeto Mind reúne modelagem própria (catedral, prédios, armas, bonecos, efeitos e ornamentos da interface), trilha própria e os recursos livres abaixo.
+Projeto Mind reúne modelagem própria (catedral, prédios, armas, focos do Mago, armaduras dos inimigos, portais, bonecos, efeitos e ornamentos da interface), trilha própria e os recursos livres abaixo.
 Itens **CC BY** exigem esta atribuição: mantenha o arquivo junto do jogo se for distribuí-lo.
 
 ## Personagem
@@ -17,6 +17,15 @@ Itens **CC BY** exigem esta atribuição: mantenha o arquivo junto do jogo se fo
 | Animações | Mesh2Motion | CC0 | readaptadas ao esqueleto do jogo |
 
 Texto da licença CC BY 4.0: https://creativecommons.org/licenses/by/4.0/deed.pt-br
+
+## Inimigos
+
+| Item | Autoria | Licença | Alteração |
+|---|---|---|---|
+| Corpos-base dos orks e goblins | MakeHuman / MPFB2 | CC0 | rosto, presas, orelhas, músculos e proporções esculpidos para o jogo |
+| Animações | Mesh2Motion | CC0 | readaptadas a cada corpo, com novos tempos de preparação e impacto |
+
+Presas, clavas de pregos, armaduras, cajados, texturas e materiais são modelagem e pintura próprias.
 
 ## Cenário
 
@@ -37,18 +46,24 @@ Os instrumentos vêm de gravações livres:
 
 Menu: Cathedral, por Umplix (OpenGameArt.org, CC0).
 
-## Sons (OpenGameArt.org, CC0)
+## Sons
 
-- Free Firearm Sound Library: Still North Media
+Todos em CC0. Os sons do jogo são misturas dessas gravações com camadas sintetizadas.
+
+**OpenGameArt.org**
+
+- Free Firearm Sound Library: Still North Media (tiros)
 - Fantasy Weapons and Apparel: Vehicle
 - 20 Sword SFX e Sword Clash: StarNinjas
-- Swishes: artisticdude
 - 100 CC0 SFX #2, metal e madeira, 80 RPG, 75 de quebra e queda, 40 de água: rubberduck
 - 35 wooden cracks/hits/destruction: Independent.nu
 - Different steps: TinyWorlds
+- Swishes: artisticdude
 - AMB Rain Loop 1: Kresiek The Furry
 
-Os sons do jogo são misturas dessas gravações com camadas sintetizadas.
+**Freesound.org, pela coleção FSD50K** (https://zenodo.org/records/4060432; só gravações marcadas como CC0): 105 gravações de golpes, ossos, trovões, vidro, sinos, gongos, órgão, vozes e animais, enviadas por
+
+_stubb, Adam_N, adcbicycle, ag_the_king, altfuture, Anthousai, Aurelon, Benagain, benjaminharveydesign, Bidone, C_Rogers, cdiupe, cinevid, ckvoiceover, cognito perceptu, coolguy244e, crcavol, dADDoiT, danielrutterfilms, Deathscyp, DigPro120, fotoshop, FrogPrince79, geoneo0, gladkiy, Halgrimm, Henlord, hifijohn, ihitokage, jamesabels, JarredGibb, Jon285, josepharaoh99, Kane53126, kingsrow, ldezem, lolamadeus, Mafon2, mr_marcello, nanity05, nednednerb, neilsher, NelSunsFunhouse, newagesoup, nickyg11p, niittymaa, PaulMorek, pepingrillin, peridactyloptrix, Pinball_Wiz, Pingel, prodepha, qubodup, Qwirkie, ReadeOnly, Reitanna, romulofs, Rowy101, Ryding, s-light, sam_x, SAMAMM101, Samulis, satanicupsman, scorpion67890, soundjoao, spectral9, StormMiguel, SukritSen, syrvive, TheAtomicBrain, VisualPony, waxsocks, xenognosis e 1 conta já removida do site.
 
 ## Fontes (SIL Open Font License 1.1)
 

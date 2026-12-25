@@ -27,7 +27,7 @@ func _ready() -> void:
 	h.add_child(v)
 	v.add_child(UiKit.label("Pausa", 104, UiKit.IVORY, "logo"))
 	v.add_child(UiKit.Rule.new(56))
-	for it: Array in [["Continuar", resume], ["Opções", options], ["Reiniciar treino", restart], ["Menu principal", to_menu], ["Sair do jogo", quit]]:
+	for it: Array in [["Continuar", resume], ["Opções", options], ["Recomeçar" if Game.mode == Game.Mode.HORDE else "Reiniciar treino", restart], ["Menu principal", to_menu], ["Sair do jogo", quit]]:
 		var b := UiKit.Item.new(it[0])
 		b.pressed.connect((it[1] as Signal).emit)
 		v.add_child(b)
@@ -36,7 +36,7 @@ func _ready() -> void:
 	v.add_child(UiKit.space(26))
 	var k: Combat = Game.main.player.combat
 	var st := UiKit.hbox(38)
-	for it: Array in [["Tempo", "%d:%02d" % [int(Game.play_time) / 60, int(Game.play_time) % 60]], ["Dano", str(Game.damage_total)], ["Maior combo", str(k.best_combo)], ["Estilo", Game.RANKS[Game.best_rank] if Game.best_rank > 0 else "—"], ["Bonecos", str(Game.kills)]]:
+	for it: Array in [["Tempo", "%d:%02d" % [int(Game.play_time) / 60, int(Game.play_time) % 60]], ["Dano", str(Game.damage_total)], ["Maior combo", str(k.best_combo)], ["Estilo", Game.RANKS[Game.best_rank] if Game.best_rank > 0 else "—"], ["Abates", str(Game.kills)]]:
 		var col := UiKit.vbox(0)
 		col.add_child(UiKit.label(it[0], 24, UiKit.GOLD, "title500"))
 		col.add_child(UiKit.label(it[1], 35, UiKit.IVORY, "title900" if it[0] == "Estilo" else "impact"))
@@ -64,12 +64,19 @@ func _unhandled_input(e: InputEvent) -> void:
 
 ## Folha de controles, conforme o dispositivo em uso.
 class ControlSheet extends VBoxContainer:
-	const ROWS := [
-		["Mover", [&"move_forward", &"move_left", &"move_back", &"move_right"], "L"], ["Correr", [&"run"], ""], ["Pular / pulo duplo / parede", [&"jump"], ""],
-		["Agachar", [&"crouch"], "R3"], ["Esquiva", [&"dash"], ""], ["Combo de espada", [&"attack"], ""], ["Iniciador", [&"dash", &"attack"], ""], ["Pistolas (segurar)", [&"shoot"], ""],
-		["Ascensão", [&"skill_1"], ""], ["Ciclone", [&"skill_2"], ""], ["Rajada", [&"skill_3"], ""], ["Onda Carmesim", [&"skill_q"], ""],
-		["Trocar de arma", [], "roda"], ["Inventário", [&"inventory"], ""],
-	]
+	## [texto, acoes, rotulo no controle]. As habilidades mudam com a classe e a arma.
+	static func rows() -> Array:
+		var p: Player = Game.main.player
+		var kit := p.combat.kit
+		var mage := p.class_id == &"mago"
+		var out: Array = [
+			["Mover", [&"move_forward", &"move_left", &"move_back", &"move_right"], "L"], ["Correr", [&"run"], ""], ["Pular / pulo duplo / parede", [&"jump"], ""],
+			["Agachar", [&"crouch"], "R3"], ["Esquiva", [&"dash"], ""], ["Combo de magias" if mage else "Combo de espada", [&"attack"], ""], ["Iniciador", [&"dash", &"attack"], ""],
+			["%s (segurar)" % (p.weapon.channel.display_name if mage else "Pistolas"), [&"shoot"], ""]]
+		for i in 4: out.append([kit.slot_info(Combat.SLOTS[i]).name, [[&"skill_1", &"skill_2", &"skill_3", &"skill_q"][i]], ""])
+		out.append(["Especial: %s" % kit.special_info().name, [&"special"], ""])
+		out.append_array([["Trocar de arma", [], "roda"], ["Arsenal e classe", [&"inventory"], ""]])
+		return out
 	func _init() -> void:
 		add_theme_constant_override("separation", 5)
 	func _ready() -> void:
@@ -81,7 +88,7 @@ class ControlSheet extends VBoxContainer:
 		add_child(UiKit.label("Controles", 40, UiKit.IVORY, "title700", HORIZONTAL_ALIGNMENT_CENTER))
 		add_child(UiKit.space(4))
 		var pad := Settings.last_input_pad
-		for r: Array in ROWS:
+		for r: Array in rows():
 			var h := UiKit.hbox(8)
 			h.custom_minimum_size = Vector2(560, 34)
 			var l := UiKit.label(r[0], 26)

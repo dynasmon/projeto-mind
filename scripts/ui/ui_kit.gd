@@ -15,6 +15,7 @@ const MOSS := Color("8fd6a4")
 static var _theme: Theme
 static var _fonts := {}
 static var _art := {}
+static var _icons := {}
 static var _shade: GradientTexture2D
 
 ## title*: gotica legivel dos menus. body, bold, caps: texto. logo: textura (blackletter) dos titulos. impact: numeros.
@@ -39,7 +40,13 @@ static func art(id: String) -> Texture2D:
 	return _art[id]
 
 static func icon(id: String) -> Texture2D:
-	return load("res://assets/ui/icons/%s.svg" % id)
+	if not _icons.has(id): _icons[id] = load("res://assets/ui/icons/%s.svg" % id)
+	return _icons[id]
+
+## Vidro das janelas de habilidade: carmesim para o guerreiro, a cor do foco para o mago.
+static func glass_of(p: Player) -> Color:
+	if p.class_id != &"mago": return CRIMSON
+	return {&"staff": Color("4a78d8"), &"ring": Color("b3122c"), &"glove": Color("7434d6")}.get(p.weapon.id, CRIMSON)
 
 static func theme() -> Theme:
 	if _theme: return _theme
@@ -183,7 +190,7 @@ static func draw_fade(ci: CanvasItem, a: Vector2, b: Vector2, col: Color, width 
 	ci.draw_polyline_colors(PackedVector2Array([a, b]), PackedColorArray([col, Color(col, 0.0)]), width, true)
 
 ## Sombra sem borda atras do texto solto na tela: sem ela as janelas acesas do cenario engolem as letras.
-static func draw_shade(ci: CanvasItem, r: Rect2) -> void:
+static func draw_shade(ci: CanvasItem, r: Rect2, alpha := 1.0) -> void:
 	if _shade == null:
 		var g := Gradient.new()
 		var c := Color(0.018, 0.009, 0.013)
@@ -196,7 +203,7 @@ static func draw_shade(ci: CanvasItem, r: Rect2) -> void:
 		_shade.fill = GradientTexture2D.FILL_RADIAL
 		_shade.fill_from = Vector2(0.5, 0.5)
 		_shade.fill_to = Vector2(1.0, 0.5)
-	ci.draw_texture_rect(_shade, r, false)
+	ci.draw_texture_rect(_shade, r, false, Color(1, 1, 1, alpha))
 
 static func draw_mouse(ci: CanvasItem, c: Vector2, h: float, text: String, col: Color) -> void:
 	var r := h * 0.33

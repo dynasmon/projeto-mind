@@ -1,0 +1,213 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="1_n0xkv"]
+[ext_resource type="Script" path="res://scripts/combat/weapon_data.gd" id="2_fxfx2"]
+
+[sub_resource type="Resource" id="Resource_hls0s"]
+script = ExtResource("1_n0xkv")
+id = &"agulha"
+duration = 0.13
+damage = 10
+kind = &"gun"
+lunge = 0.0
+clip = &"ring_thrust"
+t_from = 0.05
+t_to = 0.55
+hit_fraction = 0.45
+color = Color(1, 0.10980392, 0.20392157, 1)
+spell = &"agulha"
+display_name = "Agulhas"
+reach = 18.0
+
+[sub_resource type="Resource" id="Resource_31f8y"]
+script = ExtResource("1_n0xkv")
+id = &"agulhas1"
+duration = 0.32
+damage = 9
+lunge = 0.0
+clip = &"ring_thrust"
+t_from = 0.05
+t_to = 0.55
+hit_fraction = 0.45
+color = Color(1, 0.10980392, 0.20392157, 1)
+spell = &"agulhas"
+reach = 15.0
+count = 3
+
+[sub_resource type="Resource" id="Resource_fyeuy"]
+script = ExtResource("1_n0xkv")
+id = &"agulhas2"
+duration = 0.34
+damage = 9
+lunge = 0.0
+clip = &"ring_sweep"
+t_from = 0.1
+t_hit = 0.23
+t_to = 0.44
+hit_fraction = 0.45
+color = Color(1, 0.10980392, 0.20392157, 1)
+spell = &"agulhas"
+reach = 15.0
+count = 4
+
+[sub_resource type="Resource" id="Resource_m86nj"]
+script = ExtResource("1_n0xkv")
+id = &"chicote"
+duration = 0.42
+damage = 32
+arc_cos = 0.25
+lift = 1.2
+lunge = 0.0
+clip = &"ring_back"
+t_from = 0.1
+t_hit = 0.25
+t_to = 0.5
+hit_fraction = 0.45
+color = Color(1, 0.10980392, 0.20392157, 1)
+crescent_tilt = 8.0
+spell = &"chicote"
+radius = 4.7
+
+[sub_resource type="Resource" id="Resource_dkvol"]
+script = ExtResource("1_n0xkv")
+id = &"espinhal"
+duration = 0.6
+damage = 46
+kind = &"heavy"
+lift = 5.0
+lunge = 0.0
+clip = &"ground_pound"
+t_from = 0.2
+t_hit = 0.6
+t_to = 1.0
+hit_fraction = 0.45
+recover = 0.5
+color = Color(1, 0.10980392, 0.20392157, 1)
+spell = &"espinhal"
+radius = 0.9
+reach = 8.0
+
+[sub_resource type="Resource" id="Resource_j13g0"]
+script = ExtResource("1_n0xkv")
+id = &"empalar"
+duration = 0.46
+damage = 48
+kind = &"heavy"
+lift = 9.2
+lunge = 0.0
+clip = &"cast_snap"
+t_from = 0.12
+t_hit = 0.52
+t_to = 0.66
+hit_fraction = 0.45
+color = Color(1, 0.10980392, 0.20392157, 1)
+spell = &"empalar"
+display_name = "Empalar"
+icon = "b1"
+cooldown = 4.2
+radius = 2.8
+reach = 13.0
+
+[sub_resource type="Resource" id="Resource_f58mt"]
+script = ExtResource("1_n0xkv")
+id = &"valsa"
+duration = 0.5
+damage = 27
+arc_cos = -1.0
+lift = 1.5
+lunge = 0.0
+clip = &"arms_wide"
+t_from = 0.08
+t_hit = 0.3
+t_to = 0.6
+hit_fraction = 0.45
+body_spin = 1.0
+color = Color(1, 0.10980392, 0.20392157, 1)
+spell = &"valsa"
+display_name = "Valsa Carmesim"
+icon = "b2"
+cooldown = 5.5
+radius = 4.8
+
+[sub_resource type="Resource" id="Resource_vpj1l"]
+script = ExtResource("1_n0xkv")
+id = &"correntes"
+duration = 0.48
+damage = 9
+kind = &"tick"
+lunge = 0.0
+clip = &"cast_raise"
+t_from = 0.15
+t_hit = 0.5
+t_to = 0.66
+hit_fraction = 0.45
+color = Color(1, 0.10980392, 0.20392157, 1)
+spell = &"correntes"
+display_name = "Correntes do Penitente"
+icon = "b3"
+cooldown = 10.0
+radius = 5.0
+reach = 14.0
+count = 6
+
+[sub_resource type="Resource" id="Resource_83mvy"]
+script = ExtResource("1_n0xkv")
+id = &"lanca"
+duration = 0.56
+damage = 92
+kind = &"heavy"
+lift = 3.0
+lunge = 0.0
+clip = &"ring_hurl"
+t_from = 1.7
+t_hit = 2.22
+t_to = 2.9
+hit_fraction = 0.45
+recover = 0.6
+color = Color(1, 0.10980392, 0.20392157, 1)
+spell = &"lanca"
+display_name = "Lança Escarlate"
+icon = "b4"
+cooldown = 8.0
+radius = 3.0
+reach = 24.0
+
+[sub_resource type="Resource" id="Resource_n5i43"]
+script = ExtResource("1_n0xkv")
+id = &"rosa"
+duration = 0.34
+damage = 34
+arc_cos = -1.0
+kind = &"starter"
+lift = 3.2
+lunge = 0.0
+clip = &"arms_wide"
+t_from = 0.08
+t_hit = 0.3
+t_to = 0.6
+hit_fraction = 0.45
+color = Color(1, 0.10980392, 0.20392157, 1)
+spell = &"rosa"
+radius = 3.3
+
+[resource]
+script = ExtResource("2_fxfx2")
+id = &"ring"
+class_id = &"mago"
+kind_label = "Sangue  ·  rápido, devolve vida"
+theme_name = "Sangue"
+color = Color(1, 0.10980392, 0.20392157, 1)
+bars = PackedFloat32Array(0.58, 0.78, 0.78, 0.48)
+display_name = "Anel da Rosa"
+description = "Uma rosa de ferro que bebe quem fere. Agulhas que perseguem, espinhos que brotam do chão e correntes que não soltam."
+mesh_name = "anel"
+attack_range = 11.0
+damage_mult = 1.07
+hitstop = 0.016
+shake = 0.09
+idle_clip = &"idle_a"
+aim_clip = &"cast_hold"
+combo = Array[ExtResource("1_n0xkv")]([SubResource("Resource_31f8y"), SubResource("Resource_fyeuy"), SubResource("Resource_m86nj"), SubResource("Resource_dkvol")])
+starter = SubResource("Resource_n5i43")
+skills = Array[ExtResource("1_n0xkv")]([SubResource("Resource_j13g0"), SubResource("Resource_f58mt"), SubResource("Resource_vpj1l"), SubResource("Resource_83mvy")])
+channel = SubResource("Resource_hls0s")

@@ -1,0 +1,16 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/fx_mesh.gdshader" id="1_rade0"]
+[ext_resource type="Texture2D" path="res://assets/fx/noise.png" id="2_vp6o1"]
+
+[resource]
+resource_name = "fx_moon"
+render_priority = 0
+shader = ExtResource("1_rade0")
+shader_parameter/noise_tex = ExtResource("2_vp6o1")
+shader_parameter/body = Color(0.1, 0.12, 0.16, 1)
+shader_parameter/gloss = 0.9
+shader_parameter/veins = 1.2
+shader_parameter/glow = null
+shader_parameter/span = 1.0
+shader_parameter/rises = false

@@ -32,6 +32,14 @@ const DEFAULTS := {
 	"game/damage_numbers": true,
 	"game/training": true,
 	"game/screen_fx": true,
+	"game/blood": true,
+	"horde/difficulty": 1,
+	"horde/record_0": "",                 ## melhor resultado por dificuldade: "ondas/venceu/segundos/combo"
+	"horde/record_1": "",
+	"horde/record_2": "",
+	"horde/record_3": "",
+	"player/class": "guerreiro",
+	"player/focus": "staff",
 	"player/weapon": "sword_2m",
 	"player/hair": "long",
 	"player/chest": "camisa",
@@ -44,8 +52,8 @@ const DEFAULTS := {
 const REBINDABLE := {
 	&"move_forward": "Avançar", &"move_back": "Recuar", &"move_left": "Esquerda", &"move_right": "Direita",
 	&"run": "Correr", &"crouch": "Agachar", &"jump": "Pular", &"dash": "Esquiva",
-	&"attack": "Atacar", &"shoot": "Atirar", &"skill_1": "Ascensão", &"skill_2": "Ciclone",
-	&"skill_3": "Rajada", &"skill_q": "Onda Carmesim", &"inventory": "Inventário",
+	&"attack": "Atacar", &"shoot": "Atirar / canalizar", &"skill_1": "Habilidade 1", &"skill_2": "Habilidade 2",
+	&"skill_3": "Habilidade 3", &"skill_q": "Habilidade 4", &"special": "Especial", &"inventory": "Arsenal",
 }
 
 var compat := false                       ## renderizador OpenGL (maquinas sem Vulkan)
@@ -93,8 +101,23 @@ func set_value(key: String, v: Variant) -> void:
 ## Volta as opcoes ao padrao; aparencia e arma do jogador ficam como estao.
 func reset() -> void:
 	for k: String in DEFAULTS:
-		if not k.begins_with("player/") and not k.begins_with("video/auto_"): set_value(k, DEFAULTS[k])
+		if not k.begins_with("player/") and not k.begins_with("horde/") and not k.begins_with("video/auto_"): set_value(k, DEFAULTS[k])
 	reset_binds()
+
+## Melhor partida de uma dificuldade: {waves, won, time, combo}; vazio se nunca jogou.
+func record(level: int) -> Dictionary:
+	var p := str(_values["horde/record_%d" % level]).split("/")
+	if p.size() != 4: return {}
+	return {"waves": int(p[0]), "won": p[1] == "1", "time": float(p[2]), "combo": int(p[3])}
+
+## Guarda a partida se ela superar a anterior: vencer vale mais que perder; depois, mais ondas; depois, menos tempo.
+func record_run(level: int, waves: int, won: bool, time: float, combo: int) -> void:
+	var old := record(level)
+	var better: bool = old.is_empty() or (won and not old.won) or (won == old.won and (waves > int(old.waves) or (waves == int(old.waves) and won and time < float(old.time))))
+	var best := maxi(combo, int(old.get("combo", 0)))
+	if better: set_value("horde/record_%d" % level, "%d/%d/%.1f/%d" % [waves, 1 if won else 0, time, best])
+	elif best > int(old.combo): set_value("horde/record_%d" % level, "%d/%d/%.1f/%d" % [old.waves, 1 if old.won else 0, old.time, best])
+	if _dirty: save()
 
 func quality() -> int:
 	var q: int = _values["video/quality"]
@@ -248,6 +271,7 @@ func _apply_quality() -> void:
 		RenderingServer.environment_set_ssao_quality([0, 1, 2, 3][q] as RenderingServer.EnvironmentSSAOQuality, q < 3, 0.5, 2, 50.0, 200.0)
 		RenderingServer.environment_set_ssil_quality(RenderingServer.ENV_SSIL_QUALITY_MEDIUM, true, 0.5, 4, 50.0, 200.0)
 		RenderingServer.sub_surface_scattering_set_quality([0, 1, 2, 2][q] as RenderingServer.SubSurfaceScatteringQuality)
+	SpellFx.quality = [0.45, 0.70, 1.0, 1.0][q]
 	_apply_scale()
 	if _world: _world.apply_quality(q, compat)
 
