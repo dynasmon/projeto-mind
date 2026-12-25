@@ -118,4 +118,7 @@ Sem `--headless` os shaders já saem compilados no pacote, o que encurta o prime
 
 ## Licenças
 
-Veja [CREDITOS.md](CREDITOS.md). Alguns cabelos, o sobretudo e as botas são CC BY e exigem que a atribuição acompanhe o jogo.
+O código e os recursos criados para este projeto (catedral, prédios, armas, bonecos, efeitos e interface) estão sob a licença [MIT](LICENSE).
+
+Os recursos de terceiros **não** são cobertos por ela: cada um mantém a licença listada em [CREDITOS.md](CREDITOS.md).
+Alguns cabelos, o sobretudo e as botas são CC BY e exigem que a atribuição acompanhe o jogo.
