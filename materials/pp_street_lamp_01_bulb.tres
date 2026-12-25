@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/lamp_glass.gdshader" id="1_oo1uy"]
+
+[resource]
+resource_name = "pp_street_lamp_01_bulb"
+render_priority = 0
+shader = ExtResource("1_oo1uy")
+shader_parameter/energy = 9.0
+shader_parameter/is_bulb = true

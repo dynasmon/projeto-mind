@@ -1,0 +1,27 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/env_pbr.gdshader" id="1_yn3ax"]
+[ext_resource type="Texture2D" path="res://assets/env/props/tex/pp_large_iron_gate_diff.jpg" id="2_2lwgb"]
+[ext_resource type="Texture2D" path="res://assets/env/props/tex/pp_large_iron_gate_arm.jpg" id="3_2bi2f"]
+[ext_resource type="Texture2D" path="res://assets/fx/noise.png" id="4_obbg7"]
+[ext_resource type="Texture2D" path="res://assets/env/props/tex/pp_large_iron_gate_nor.jpg" id="5_r8ftk"]
+
+[resource]
+resource_name = "pp_large_iron_gate"
+render_priority = 0
+shader = ExtResource("1_yn3ax")
+shader_parameter/albedo_tex = ExtResource("2_2lwgb")
+shader_parameter/normal_tex = ExtResource("5_r8ftk")
+shader_parameter/arm_tex = ExtResource("3_2bi2f")
+shader_parameter/noise_tex = ExtResource("4_obbg7")
+shader_parameter/tint = Color(0.82, 0.82, 0.86, 1)
+shader_parameter/desaturate = null
+shader_parameter/uv_scale = null
+shader_parameter/normal_strength = null
+shader_parameter/rough_mul = null
+shader_parameter/metal_mul = null
+shader_parameter/vertex_ao = null
+shader_parameter/edge_wear = null
+shader_parameter/grime = 0.25
+shader_parameter/porosity = 0.35
+shader_parameter/wet_rough = 0.18

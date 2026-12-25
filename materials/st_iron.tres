@@ -1,0 +1,27 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/env_pbr.gdshader" id="1_d6j85"]
+[ext_resource type="Texture2D" path="res://assets/env/tex/rust_diff.jpg" id="2_0wy1q"]
+[ext_resource type="Texture2D" path="res://assets/env/tex/rust_arm.jpg" id="3_mnsoa"]
+[ext_resource type="Texture2D" path="res://assets/fx/noise.png" id="4_h3u3q"]
+[ext_resource type="Texture2D" path="res://assets/env/tex/rust_nor.jpg" id="5_bn5ss"]
+
+[resource]
+resource_name = "st_iron"
+render_priority = 0
+shader = ExtResource("1_d6j85")
+shader_parameter/albedo_tex = ExtResource("2_0wy1q")
+shader_parameter/normal_tex = ExtResource("5_bn5ss")
+shader_parameter/arm_tex = ExtResource("3_mnsoa")
+shader_parameter/noise_tex = ExtResource("4_h3u3q")
+shader_parameter/tint = Color(0.1, 0.1, 0.11, 1)
+shader_parameter/desaturate = 0.8
+shader_parameter/uv_scale = null
+shader_parameter/normal_strength = null
+shader_parameter/rough_mul = null
+shader_parameter/metal_mul = 0.6
+shader_parameter/vertex_ao = null
+shader_parameter/edge_wear = null
+shader_parameter/grime = null
+shader_parameter/porosity = null
+shader_parameter/wet_rough = null

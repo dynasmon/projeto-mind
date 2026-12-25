@@ -1,0 +1,158 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="1_gnqb7"]
+[ext_resource type="Script" path="res://scripts/combat/weapon_data.gd" id="2_heicy"]
+
+[sub_resource type="Resource" id="Resource_e5l8g"]
+script = ExtResource("1_gnqb7")
+id = &"slash1"
+kind = &"heavy"
+lunge = 0.55
+clip = &"two_handed_horizontal_swing"
+t_from = 0.38
+t_hit = 0.605
+t_to = 1.02
+recover = 0.5
+
+[sub_resource type="Resource" id="Resource_7y105"]
+script = ExtResource("1_gnqb7")
+id = &"slash2"
+damage = 26
+arc_cos = 0.02
+kind = &"heavy"
+lunge = 0.55
+clip = &"sword_regular_b"
+t_from = 0.1
+t_hit = 0.262
+t_to = 0.44
+color = Color(0.7647059, 0.8392157, 1, 1)
+
+[sub_resource type="Resource" id="Resource_vacck"]
+script = ExtResource("1_gnqb7")
+id = &"slash3"
+duration = 0.34
+damage = 44
+range_bonus = 0.45
+arc_cos = -0.1
+kind = &"heavy"
+lift = 3.8
+lunge = 0.55
+clip = &"two_handed_overhead_slam"
+t_from = 0.46
+t_hit = 0.735
+t_to = 1.12
+recover = 0.6
+color = Color(1, 0.3529412, 0.43529412, 1)
+trail_width = 1.25
+crescent = true
+crescent_tilt = 90.0
+
+[sub_resource type="Resource" id="Resource_86vfu"]
+script = ExtResource("1_gnqb7")
+id = &"launcher"
+duration = 0.34
+damage = 36
+range_bonus = 0.45
+arc_cos = 0.0
+kind = &"heavy"
+lift = 10.2
+lunge = 0.0
+clip = &"sword_regular_a"
+t_from = 0.11
+t_hit = 0.245
+t_to = 0.42
+recover = 0.5
+color = Color(1, 0.41960785, 0.49019608, 1)
+trail_width = 1.3
+crescent = true
+crescent_tilt = 72.0
+crescent_scale = 1.05
+
+[sub_resource type="Resource" id="Resource_guh4i"]
+script = ExtResource("1_gnqb7")
+id = &"spin"
+duration = 0.42
+damage = 44
+range_bonus = 0.65
+arc_cos = -1.0
+kind = &"heavy"
+lift = 1.8
+lunge = 0.0
+clip = &"sword_regular_b"
+t_from = 0.17
+t_hit = 0.27
+t_to = 0.34
+hit_fraction = 0.3
+recover = 0.45
+body_spin = 1.0
+color = Color(0.61960787, 0.77254903, 1, 1)
+trail_width = 1.3
+crescent = true
+
+[sub_resource type="Resource" id="Resource_6gh54"]
+script = ExtResource("1_gnqb7")
+id = &"starter"
+damage = 30
+use_dash_range = true
+arc_cos = 0.2
+kind = &"starter"
+lift = 4.8
+lunge = 1.55
+clip = &"sword_dash_rm"
+t_from = 0.2
+t_hit = 0.315
+t_to = 0.62
+recover = 0.45
+color = Color(0.47843137, 0.79607844, 1, 1)
+trail_width = 1.2
+crescent = true
+crescent_tilt = 8.0
+crescent_scale = 1.1
+
+[sub_resource type="Resource" id="Resource_d5qst"]
+script = ExtResource("1_gnqb7")
+id = &"wave"
+duration = 0.32
+damage = 42
+kind = &"heavy"
+lift = 2.5
+lunge = 0.0
+clip = &"two_handed_horizontal_swing"
+t_from = 0.38
+t_hit = 0.605
+t_to = 1.02
+recover = 0.5
+color = Color(1, 0.30980393, 0.40784314, 1)
+trail_width = 1.4
+
+[resource]
+script = ExtResource("2_heicy")
+id = &"sword_heavy"
+display_name = "Espada Pesada"
+description = "Colosso de aço negro acorrentado. Lento, mas todo golpe é pesado e lança os alvos mais alto."
+mesh_name = "sword_heavy"
+length = 2.55
+attack_range = 4.25
+dash_range = 4.8
+damage_mult = 1.75
+speed_mult = 1.52
+arc_radius = 3.45
+hitstop = 0.052
+shake = 0.24
+two_handed = true
+heavy = true
+combo_grace = 0.35
+left_grip = -0.24
+blade_from = 0.4
+guard_hand = Vector3(-0.24, 0.1, 0.24)
+guard_blade = Vector3(-0.1, 0.5, -0.86)
+guard_edge = Vector3(0, 0.8, 0.6)
+guard_twist = -0.2
+guard_two_hands = false
+combo = Array[ExtResource("1_gnqb7")]([SubResource("Resource_e5l8g"), SubResource("Resource_7y105"), SubResource("Resource_vacck")])
+starter = SubResource("Resource_6gh54")
+launcher = SubResource("Resource_86vfu")
+spin = SubResource("Resource_guh4i")
+wave = SubResource("Resource_d5qst")
+swing_sfx = &"swing_heavy"
+hit_sfx = &"hit_heavy"

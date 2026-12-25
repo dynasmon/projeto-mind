@@ -1,0 +1,27 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/env_pbr.gdshader" id="1_a73k3"]
+[ext_resource type="Texture2D" path="res://assets/env/tex/stone_trim_diff.jpg" id="2_4n03c"]
+[ext_resource type="Texture2D" path="res://assets/env/tex/stone_trim_arm.jpg" id="3_qv0wo"]
+[ext_resource type="Texture2D" path="res://assets/fx/noise.png" id="4_x4ufw"]
+[ext_resource type="Texture2D" path="res://assets/env/tex/stone_trim_nor.jpg" id="5_1mjdi"]
+
+[resource]
+resource_name = "cath_trim"
+render_priority = 0
+shader = ExtResource("1_a73k3")
+shader_parameter/albedo_tex = ExtResource("2_4n03c")
+shader_parameter/normal_tex = ExtResource("5_1mjdi")
+shader_parameter/arm_tex = ExtResource("3_qv0wo")
+shader_parameter/noise_tex = ExtResource("4_x4ufw")
+shader_parameter/tint = Color(0.44, 0.44, 0.48, 1)
+shader_parameter/desaturate = 0.6
+shader_parameter/uv_scale = Vector2(0.42, 0.42)
+shader_parameter/normal_strength = 1.2
+shader_parameter/rough_mul = null
+shader_parameter/metal_mul = null
+shader_parameter/vertex_ao = 1.0
+shader_parameter/edge_wear = 0.55
+shader_parameter/grime = 0.7
+shader_parameter/porosity = null
+shader_parameter/wet_rough = null

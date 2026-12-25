@@ -1,0 +1,27 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/env_pbr.gdshader" id="1_sc6ap"]
+[ext_resource type="Texture2D" path="res://assets/env/props/tex/pp_old_tyre_diff.jpg" id="2_7wm8y"]
+[ext_resource type="Texture2D" path="res://assets/env/props/tex/pp_old_tyre_arm.jpg" id="3_4s158"]
+[ext_resource type="Texture2D" path="res://assets/fx/noise.png" id="4_cgtj3"]
+[ext_resource type="Texture2D" path="res://assets/env/props/tex/pp_old_tyre_nor.jpg" id="5_ttlv4"]
+
+[resource]
+resource_name = "pp_old_tyre"
+render_priority = 0
+shader = ExtResource("1_sc6ap")
+shader_parameter/albedo_tex = ExtResource("2_7wm8y")
+shader_parameter/normal_tex = ExtResource("5_ttlv4")
+shader_parameter/arm_tex = ExtResource("3_4s158")
+shader_parameter/noise_tex = ExtResource("4_cgtj3")
+shader_parameter/tint = Color(0.82, 0.82, 0.86, 1)
+shader_parameter/desaturate = null
+shader_parameter/uv_scale = null
+shader_parameter/normal_strength = null
+shader_parameter/rough_mul = null
+shader_parameter/metal_mul = null
+shader_parameter/vertex_ao = null
+shader_parameter/edge_wear = null
+shader_parameter/grime = 0.25
+shader_parameter/porosity = 0.35
+shader_parameter/wet_rough = 0.18

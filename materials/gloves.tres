@@ -1,0 +1,26 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/hero_cloth.gdshader" id="1_5xhve"]
+[ext_resource type="Texture2D" path="res://assets/hero/tex/gloves_albedo.png" id="2_pmb8y"]
+[ext_resource type="Texture2D" path="res://assets/hero/tex/gloves_normal.png" id="3_rx7ec"]
+[ext_resource type="Texture2D" path="res://assets/hero/tex/gloves_orm.png" id="4_yhob0"]
+
+[resource]
+resource_name = "gloves"
+render_priority = 0
+shader = ExtResource("1_5xhve")
+shader_parameter/albedo_tex = ExtResource("2_pmb8y")
+shader_parameter/normal_tex = ExtResource("3_rx7ec")
+shader_parameter/orm_tex = ExtResource("4_yhob0")
+shader_parameter/tint = null
+shader_parameter/lining = null
+shader_parameter/use_lining = null
+shader_parameter/uv_scale = null
+shader_parameter/normal_strength = null
+shader_parameter/roughness_mul = null
+shader_parameter/specular = null
+shader_parameter/metallic_mul = null
+shader_parameter/absorb = 0.2
+shader_parameter/wet_rough = 0.3
+shader_parameter/backlight_amount = null
+shader_parameter/rim_amount = null

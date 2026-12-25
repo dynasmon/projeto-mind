@@ -1,0 +1,27 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/env_pbr.gdshader" id="1_r70vr"]
+[ext_resource type="Texture2D" path="res://assets/env/props/tex/pp_exterior_aircon_unit_rusted_01_diff.jpg" id="2_vef62"]
+[ext_resource type="Texture2D" path="res://assets/env/props/tex/pp_exterior_aircon_unit_rusted_01_arm.jpg" id="3_o1l4l"]
+[ext_resource type="Texture2D" path="res://assets/fx/noise.png" id="4_5tp8t"]
+[ext_resource type="Texture2D" path="res://assets/env/props/tex/pp_exterior_aircon_unit_rusted_01_nor.jpg" id="5_yhm21"]
+
+[resource]
+resource_name = "pp_exterior_aircon_unit_rusted_01"
+render_priority = 0
+shader = ExtResource("1_r70vr")
+shader_parameter/albedo_tex = ExtResource("2_vef62")
+shader_parameter/normal_tex = ExtResource("5_yhm21")
+shader_parameter/arm_tex = ExtResource("3_o1l4l")
+shader_parameter/noise_tex = ExtResource("4_5tp8t")
+shader_parameter/tint = Color(0.82, 0.82, 0.86, 1)
+shader_parameter/desaturate = null
+shader_parameter/uv_scale = null
+shader_parameter/normal_strength = null
+shader_parameter/rough_mul = null
+shader_parameter/metal_mul = null
+shader_parameter/vertex_ao = null
+shader_parameter/edge_wear = null
+shader_parameter/grime = 0.25
+shader_parameter/porosity = 0.35
+shader_parameter/wet_rough = 0.18

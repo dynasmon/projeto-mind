@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/coals.gdshader" id="1_uf6qs"]
+[ext_resource type="Texture2D" path="res://assets/fx/noise.png" id="2_g5yuf"]
+
+[resource]
+resource_name = "st_coals"
+render_priority = 0
+shader = ExtResource("1_uf6qs")
+shader_parameter/noise_tex = ExtResource("2_g5yuf")

@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/rain.gdshader" id="1_i6y1f"]
+[ext_resource type="Texture2D" path="res://assets/fx/raindrop.png" id="2_2k87b"]
+
+[resource]
+resource_name = "rain"
+render_priority = 0
+shader = ExtResource("1_i6y1f")
+shader_parameter/tex = ExtResource("2_2k87b")
+shader_parameter/box = null
+shader_parameter/vel = null
+shader_parameter/size = null
+shader_parameter/color = null

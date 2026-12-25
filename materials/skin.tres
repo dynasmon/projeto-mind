@@ -1,0 +1,17 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/hero_skin.gdshader" id="1_bjy0b"]
+[ext_resource type="Texture2D" path="res://assets/hero/tex/skin_albedo.png" id="2_pxx7k"]
+[ext_resource type="Texture2D" path="res://assets/hero/tex/skin_normal.png" id="3_wcxkr"]
+[ext_resource type="Texture2D" path="res://assets/hero/tex/skin_orm.png" id="4_i7dqb"]
+
+[resource]
+resource_name = "skin"
+render_priority = 0
+shader = ExtResource("1_bjy0b")
+shader_parameter/albedo_tex = ExtResource("2_pxx7k")
+shader_parameter/normal_tex = ExtResource("3_wcxkr")
+shader_parameter/orm_tex = ExtResource("4_i7dqb")
+shader_parameter/tint = null
+shader_parameter/sss = null
+shader_parameter/normal_strength = null

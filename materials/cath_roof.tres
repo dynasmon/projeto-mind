@@ -1,0 +1,27 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/env_pbr.gdshader" id="1_7puh7"]
+[ext_resource type="Texture2D" path="res://assets/env/tex/slate_diff.jpg" id="2_ovip4"]
+[ext_resource type="Texture2D" path="res://assets/env/tex/slate_arm.jpg" id="3_i3tpr"]
+[ext_resource type="Texture2D" path="res://assets/fx/noise.png" id="4_ac71m"]
+[ext_resource type="Texture2D" path="res://assets/env/tex/slate_nor.jpg" id="5_uuqly"]
+
+[resource]
+resource_name = "cath_roof"
+render_priority = 0
+shader = ExtResource("1_7puh7")
+shader_parameter/albedo_tex = ExtResource("2_ovip4")
+shader_parameter/normal_tex = ExtResource("5_uuqly")
+shader_parameter/arm_tex = ExtResource("3_i3tpr")
+shader_parameter/noise_tex = ExtResource("4_ac71m")
+shader_parameter/tint = Color(0.5, 0.54, 0.62, 1)
+shader_parameter/desaturate = null
+shader_parameter/uv_scale = Vector2(0.45, 0.45)
+shader_parameter/normal_strength = null
+shader_parameter/rough_mul = null
+shader_parameter/metal_mul = null
+shader_parameter/vertex_ao = 1.0
+shader_parameter/edge_wear = null
+shader_parameter/grime = 0.4
+shader_parameter/porosity = null
+shader_parameter/wet_rough = null

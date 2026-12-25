@@ -1,0 +1,25 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/ground.gdshader" id="1_3qde7"]
+[ext_resource type="Texture2D" path="res://assets/env/tex/cobble_diff.jpg" id="2_giw81"]
+[ext_resource type="Texture2D" path="res://assets/env/tex/cobble_arm.jpg" id="3_7wus0"]
+[ext_resource type="Texture2D" path="res://assets/env/tex/cobble_disp.jpg" id="4_xlowl"]
+[ext_resource type="Texture2D" path="res://assets/fx/noise.png" id="5_xwd3q"]
+[ext_resource type="Texture2D" path="res://assets/env/tex/cobble_nor.jpg" id="6_wdr3o"]
+[ext_resource type="Texture2D" path="res://assets/fx/ripples.png" id="7_s7un4"]
+
+[resource]
+resource_name = "ground"
+render_priority = 0
+shader = ExtResource("1_3qde7")
+shader_parameter/albedo_tex = ExtResource("2_giw81")
+shader_parameter/normal_tex = ExtResource("6_wdr3o")
+shader_parameter/arm_tex = ExtResource("3_7wus0")
+shader_parameter/height_tex = ExtResource("4_xlowl")
+shader_parameter/noise_tex = ExtResource("5_xwd3q")
+shader_parameter/ripple_tex = ExtResource("7_s7un4")
+shader_parameter/tint = null
+shader_parameter/tile_m = null
+shader_parameter/puddle_level = null
+shader_parameter/normal_strength = null
+shader_parameter/medallion = null

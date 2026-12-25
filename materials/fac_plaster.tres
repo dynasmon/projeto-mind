@@ -1,0 +1,27 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/env_pbr.gdshader" id="1_wqn6n"]
+[ext_resource type="Texture2D" path="res://assets/env/tex/fac_plaster_diff.jpg" id="2_5c0ty"]
+[ext_resource type="Texture2D" path="res://assets/env/tex/fac_plaster_arm.jpg" id="3_sc2su"]
+[ext_resource type="Texture2D" path="res://assets/fx/noise.png" id="4_a2o5x"]
+[ext_resource type="Texture2D" path="res://assets/env/tex/fac_plaster_nor.jpg" id="5_t2mhe"]
+
+[resource]
+resource_name = "fac_plaster"
+render_priority = 0
+shader = ExtResource("1_wqn6n")
+shader_parameter/albedo_tex = ExtResource("2_5c0ty")
+shader_parameter/normal_tex = ExtResource("5_t2mhe")
+shader_parameter/arm_tex = ExtResource("3_sc2su")
+shader_parameter/noise_tex = ExtResource("4_a2o5x")
+shader_parameter/tint = Color(0.62, 0.58, 0.6, 1)
+shader_parameter/desaturate = 0.72
+shader_parameter/uv_scale = null
+shader_parameter/normal_strength = null
+shader_parameter/rough_mul = null
+shader_parameter/metal_mul = null
+shader_parameter/vertex_ao = null
+shader_parameter/edge_wear = null
+shader_parameter/grime = 0.85
+shader_parameter/porosity = null
+shader_parameter/wet_rough = 0.3

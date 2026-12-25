@@ -1,0 +1,20 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/hero_cloth.gdshader" id="1_j2du1"]
+
+[resource]
+resource_name = "briefs"
+render_priority = 0
+shader = ExtResource("1_j2du1")
+shader_parameter/tint = Color(0.03, 0.03, 0.035, 1)
+shader_parameter/lining = null
+shader_parameter/use_lining = null
+shader_parameter/uv_scale = null
+shader_parameter/normal_strength = null
+shader_parameter/roughness_mul = 0.75
+shader_parameter/specular = null
+shader_parameter/metallic_mul = null
+shader_parameter/absorb = 0.1
+shader_parameter/wet_rough = null
+shader_parameter/backlight_amount = null
+shader_parameter/rim_amount = null

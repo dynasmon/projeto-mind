@@ -1,0 +1,27 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/env_pbr.gdshader" id="1_gm3ex"]
+[ext_resource type="Texture2D" path="res://assets/env/props/tex/pp_wine_barrel_01_diff.jpg" id="2_c4b73"]
+[ext_resource type="Texture2D" path="res://assets/env/props/tex/pp_wine_barrel_01_arm.jpg" id="3_uxwj2"]
+[ext_resource type="Texture2D" path="res://assets/fx/noise.png" id="4_1qjwa"]
+[ext_resource type="Texture2D" path="res://assets/env/props/tex/pp_wine_barrel_01_nor.jpg" id="5_r48f6"]
+
+[resource]
+resource_name = "pp_wine_barrel_01"
+render_priority = 0
+shader = ExtResource("1_gm3ex")
+shader_parameter/albedo_tex = ExtResource("2_c4b73")
+shader_parameter/normal_tex = ExtResource("5_r48f6")
+shader_parameter/arm_tex = ExtResource("3_uxwj2")
+shader_parameter/noise_tex = ExtResource("4_1qjwa")
+shader_parameter/tint = Color(0.82, 0.82, 0.86, 1)
+shader_parameter/desaturate = null
+shader_parameter/uv_scale = null
+shader_parameter/normal_strength = null
+shader_parameter/rough_mul = null
+shader_parameter/metal_mul = null
+shader_parameter/vertex_ao = null
+shader_parameter/edge_wear = null
+shader_parameter/grime = 0.25
+shader_parameter/porosity = 0.35
+shader_parameter/wet_rough = 0.18

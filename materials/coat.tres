@@ -1,0 +1,26 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/hero_cloth.gdshader" id="1_pw86v"]
+[ext_resource type="Texture2D" path="res://assets/hero/tex/coat_albedo.png" id="2_3l88l"]
+[ext_resource type="Texture2D" path="res://assets/hero/tex/coat_normal.png" id="3_ggp1d"]
+[ext_resource type="Texture2D" path="res://assets/hero/tex/coat_orm.png" id="4_a11v4"]
+
+[resource]
+resource_name = "coat"
+render_priority = 0
+shader = ExtResource("1_pw86v")
+shader_parameter/albedo_tex = ExtResource("2_3l88l")
+shader_parameter/normal_tex = ExtResource("3_ggp1d")
+shader_parameter/orm_tex = ExtResource("4_a11v4")
+shader_parameter/tint = null
+shader_parameter/lining = null
+shader_parameter/use_lining = true
+shader_parameter/uv_scale = null
+shader_parameter/normal_strength = 1.1
+shader_parameter/roughness_mul = null
+shader_parameter/specular = null
+shader_parameter/metallic_mul = null
+shader_parameter/absorb = 0.15
+shader_parameter/wet_rough = 0.3
+shader_parameter/backlight_amount = null
+shader_parameter/rim_amount = 0.2

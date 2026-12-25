@@ -1,0 +1,24 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/dummy.gdshader" id="1_w4c52"]
+[ext_resource type="Texture2D" path="res://assets/env/tex/stone_trim_diff.jpg" id="2_2i3a1"]
+[ext_resource type="Texture2D" path="res://assets/env/tex/stone_trim_arm.jpg" id="3_y62af"]
+[ext_resource type="Texture2D" path="res://assets/fx/noise.png" id="4_xlei8"]
+[ext_resource type="Texture2D" path="res://assets/env/tex/stone_trim_nor.jpg" id="5_uc2b2"]
+
+[resource]
+resource_name = "dm_stone"
+render_priority = 0
+shader = ExtResource("1_w4c52")
+shader_parameter/use_palette = null
+shader_parameter/albedo_tex = ExtResource("2_2i3a1")
+shader_parameter/normal_tex = ExtResource("5_uc2b2")
+shader_parameter/arm_tex = ExtResource("3_y62af")
+shader_parameter/noise_tex = ExtResource("4_xlei8")
+shader_parameter/pal_color = null
+shader_parameter/pal_mr = null
+shader_parameter/tint = Color(0.42, 0.41, 0.42, 1)
+shader_parameter/uv_scale = Vector2(0.8, 0.8)
+shader_parameter/normal_strength = null
+shader_parameter/absorb = 0.35
+shader_parameter/ember = null

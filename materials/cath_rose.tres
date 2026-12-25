@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/stained_glass.gdshader" id="1_hs1o2"]
+[ext_resource type="Texture2D" path="res://assets/fx/noise.png" id="2_c3lpa"]
+[ext_resource type="Texture2D" path="res://assets/env/tex/rose_glass.png" id="3_tt4x2"]
+
+[resource]
+resource_name = "cath_rose"
+render_priority = 0
+shader = ExtResource("1_hs1o2")
+shader_parameter/tex = ExtResource("3_tt4x2")
+shader_parameter/noise_tex = ExtResource("2_c3lpa")
+shader_parameter/energy = 5.0
+shader_parameter/flicker = null

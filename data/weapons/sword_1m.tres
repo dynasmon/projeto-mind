@@ -1,0 +1,141 @@
+[gd_resource type="Resource" script_class="WeaponData" format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/attack_data.gd" id="1_gcj5a"]
+[ext_resource type="Script" path="res://scripts/combat/weapon_data.gd" id="2_dxtjs"]
+
+[sub_resource type="Resource" id="Resource_smo0p"]
+script = ExtResource("1_gcj5a")
+id = &"slash1"
+clip = &"sword_attack"
+t_from = 0.4
+t_hit = 0.555
+t_to = 0.98
+
+[sub_resource type="Resource" id="Resource_st1y8"]
+script = ExtResource("1_gcj5a")
+id = &"slash2"
+damage = 26
+arc_cos = 0.02
+clip = &"sword_regular_b"
+t_from = 0.1
+t_hit = 0.262
+t_to = 0.44
+color = Color(0.7647059, 0.8392157, 1, 1)
+
+[sub_resource type="Resource" id="Resource_soyrc"]
+script = ExtResource("1_gcj5a")
+id = &"slash3"
+duration = 0.34
+damage = 44
+range_bonus = 0.45
+arc_cos = -0.1
+kind = &"heavy"
+lift = 2.4
+clip = &"sword_regular_c"
+t_from = 0.46
+t_hit = 0.68
+t_to = 1.1
+recover = 0.55
+color = Color(1, 0.3529412, 0.43529412, 1)
+trail_width = 1.25
+crescent_tilt = 90.0
+
+[sub_resource type="Resource" id="Resource_6dt0r"]
+script = ExtResource("1_gcj5a")
+id = &"launcher"
+duration = 0.34
+damage = 36
+range_bonus = 0.45
+arc_cos = 0.0
+kind = &"heavy"
+lift = 8.8
+lunge = 0.0
+clip = &"sword_regular_a"
+t_from = 0.11
+t_hit = 0.245
+t_to = 0.42
+recover = 0.5
+color = Color(1, 0.41960785, 0.49019608, 1)
+trail_width = 1.3
+crescent = true
+crescent_tilt = 72.0
+crescent_scale = 1.05
+
+[sub_resource type="Resource" id="Resource_vngtm"]
+script = ExtResource("1_gcj5a")
+id = &"spin"
+duration = 0.42
+damage = 44
+range_bonus = 0.65
+arc_cos = -1.0
+kind = &"heavy"
+lift = 1.8
+lunge = 0.0
+clip = &"sword_regular_b"
+t_from = 0.17
+t_hit = 0.27
+t_to = 0.34
+hit_fraction = 0.3
+recover = 0.45
+body_spin = 1.0
+color = Color(0.61960787, 0.77254903, 1, 1)
+trail_width = 1.3
+crescent = true
+
+[sub_resource type="Resource" id="Resource_odyf3"]
+script = ExtResource("1_gcj5a")
+id = &"starter"
+damage = 30
+use_dash_range = true
+arc_cos = 0.2
+kind = &"starter"
+lift = 3.4
+lunge = 1.35
+clip = &"sword_dash_rm"
+t_from = 0.2
+t_hit = 0.315
+t_to = 0.62
+recover = 0.45
+color = Color(0.47843137, 0.79607844, 1, 1)
+trail_width = 1.2
+crescent = true
+crescent_tilt = 8.0
+crescent_scale = 1.1
+
+[sub_resource type="Resource" id="Resource_dkxqp"]
+script = ExtResource("1_gcj5a")
+id = &"wave"
+duration = 0.32
+damage = 42
+kind = &"heavy"
+lift = 2.5
+lunge = 0.0
+clip = &"sword_attack"
+t_from = 0.4
+t_hit = 0.555
+t_to = 0.98
+color = Color(1, 0.30980393, 0.40784314, 1)
+trail_width = 1.4
+
+[resource]
+script = ExtResource("2_dxtjs")
+id = &"sword_1m"
+display_name = "Espada 1M"
+description = "Lâmina reta de uma mão. Golpes rápidos e recuperação curta: ideal para manter o contador de acertos vivo."
+mesh_name = "sword_1m"
+length = 1.18
+attack_range = 2.85
+dash_range = 3.55
+damage_mult = 0.85
+speed_mult = 0.8
+arc_radius = 2.15
+hitstop = 0.016
+shake = 0.06
+left_grip = 0.0
+blade_from = 0.2
+combo = Array[ExtResource("1_gcj5a")]([SubResource("Resource_smo0p"), SubResource("Resource_st1y8"), SubResource("Resource_soyrc")])
+starter = SubResource("Resource_odyf3")
+launcher = SubResource("Resource_6dt0r")
+spin = SubResource("Resource_vngtm")
+wave = SubResource("Resource_dkxqp")
+swing_sfx = &"swing_light"

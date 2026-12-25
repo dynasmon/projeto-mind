@@ -1,0 +1,27 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/env_pbr.gdshader" id="1_m5ikv"]
+[ext_resource type="Texture2D" path="res://assets/env/props/tex/pp_large_castle_door_diff.jpg" id="2_jh7f2"]
+[ext_resource type="Texture2D" path="res://assets/env/props/tex/pp_large_castle_door_arm.jpg" id="3_f8nkf"]
+[ext_resource type="Texture2D" path="res://assets/fx/noise.png" id="4_na5x6"]
+[ext_resource type="Texture2D" path="res://assets/env/props/tex/pp_large_castle_door_nor.jpg" id="5_q10rf"]
+
+[resource]
+resource_name = "pp_large_castle_door"
+render_priority = 0
+shader = ExtResource("1_m5ikv")
+shader_parameter/albedo_tex = ExtResource("2_jh7f2")
+shader_parameter/normal_tex = ExtResource("5_q10rf")
+shader_parameter/arm_tex = ExtResource("3_f8nkf")
+shader_parameter/noise_tex = ExtResource("4_na5x6")
+shader_parameter/tint = Color(0.8, 0.66, 0.58, 1)
+shader_parameter/desaturate = null
+shader_parameter/uv_scale = null
+shader_parameter/normal_strength = null
+shader_parameter/rough_mul = null
+shader_parameter/metal_mul = null
+shader_parameter/vertex_ao = null
+shader_parameter/edge_wear = null
+shader_parameter/grime = 0.3
+shader_parameter/porosity = 0.4
+shader_parameter/wet_rough = 0.3

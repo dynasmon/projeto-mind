@@ -1,0 +1,13 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/skyline.gdshader" id="1_0um0b"]
+
+[resource]
+resource_name = "st_skyline"
+render_priority = 0
+shader = ExtResource("1_0um0b")
+shader_parameter/base = null
+shader_parameter/warm = null
+shader_parameter/cold = null
+shader_parameter/energy = null
+shader_parameter/lit = null

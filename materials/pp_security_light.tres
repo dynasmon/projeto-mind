@@ -1,0 +1,27 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/env_pbr.gdshader" id="1_mnt4a"]
+[ext_resource type="Texture2D" path="res://assets/env/props/tex/pp_security_light_diff.jpg" id="2_xrwd1"]
+[ext_resource type="Texture2D" path="res://assets/env/props/tex/pp_security_light_arm.jpg" id="3_0wqfo"]
+[ext_resource type="Texture2D" path="res://assets/fx/noise.png" id="4_t5p2e"]
+[ext_resource type="Texture2D" path="res://assets/env/props/tex/pp_security_light_nor.jpg" id="5_3v0fb"]
+
+[resource]
+resource_name = "pp_security_light"
+render_priority = 0
+shader = ExtResource("1_mnt4a")
+shader_parameter/albedo_tex = ExtResource("2_xrwd1")
+shader_parameter/normal_tex = ExtResource("5_3v0fb")
+shader_parameter/arm_tex = ExtResource("3_0wqfo")
+shader_parameter/noise_tex = ExtResource("4_t5p2e")
+shader_parameter/tint = Color(0.82, 0.82, 0.86, 1)
+shader_parameter/desaturate = null
+shader_parameter/uv_scale = null
+shader_parameter/normal_strength = null
+shader_parameter/rough_mul = null
+shader_parameter/metal_mul = null
+shader_parameter/vertex_ao = null
+shader_parameter/edge_wear = null
+shader_parameter/grime = 0.25
+shader_parameter/porosity = 0.35
+shader_parameter/wet_rough = 0.18

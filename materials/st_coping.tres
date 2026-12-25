@@ -1,0 +1,27 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/env_pbr.gdshader" id="1_tofd5"]
+[ext_resource type="Texture2D" path="res://assets/env/tex/stone_trim_diff.jpg" id="2_nxmsg"]
+[ext_resource type="Texture2D" path="res://assets/env/tex/stone_trim_arm.jpg" id="3_w2ppi"]
+[ext_resource type="Texture2D" path="res://assets/fx/noise.png" id="4_6txxm"]
+[ext_resource type="Texture2D" path="res://assets/env/tex/stone_trim_nor.jpg" id="5_qsbkr"]
+
+[resource]
+resource_name = "st_coping"
+render_priority = 0
+shader = ExtResource("1_tofd5")
+shader_parameter/albedo_tex = ExtResource("2_nxmsg")
+shader_parameter/normal_tex = ExtResource("5_qsbkr")
+shader_parameter/arm_tex = ExtResource("3_w2ppi")
+shader_parameter/noise_tex = ExtResource("4_6txxm")
+shader_parameter/tint = Color(0.46, 0.45, 0.48, 1)
+shader_parameter/desaturate = 0.6
+shader_parameter/uv_scale = null
+shader_parameter/normal_strength = null
+shader_parameter/rough_mul = null
+shader_parameter/metal_mul = null
+shader_parameter/vertex_ao = 1.0
+shader_parameter/edge_wear = 0.5
+shader_parameter/grime = 0.5
+shader_parameter/porosity = null
+shader_parameter/wet_rough = null

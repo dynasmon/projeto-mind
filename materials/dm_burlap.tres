@@ -1,0 +1,24 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/dummy.gdshader" id="1_3rt8r"]
+[ext_resource type="Texture2D" path="res://assets/env/tex/hessian_diff.jpg" id="2_0k6xf"]
+[ext_resource type="Texture2D" path="res://assets/env/tex/hessian_arm.jpg" id="3_xwbtc"]
+[ext_resource type="Texture2D" path="res://assets/fx/noise.png" id="4_1pp88"]
+[ext_resource type="Texture2D" path="res://assets/env/tex/hessian_nor.jpg" id="5_te5gr"]
+
+[resource]
+resource_name = "dm_burlap"
+render_priority = 0
+shader = ExtResource("1_3rt8r")
+shader_parameter/use_palette = null
+shader_parameter/albedo_tex = ExtResource("2_0k6xf")
+shader_parameter/normal_tex = ExtResource("5_te5gr")
+shader_parameter/arm_tex = ExtResource("3_xwbtc")
+shader_parameter/noise_tex = ExtResource("4_1pp88")
+shader_parameter/pal_color = null
+shader_parameter/pal_mr = null
+shader_parameter/tint = Color(0.8, 0.72, 0.62, 1)
+shader_parameter/uv_scale = Vector2(2.2, 2.2)
+shader_parameter/normal_strength = null
+shader_parameter/absorb = 0.45
+shader_parameter/ember = null

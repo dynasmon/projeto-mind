@@ -1,0 +1,26 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/hero_cloth.gdshader" id="1_lqjue"]
+[ext_resource type="Texture2D" path="res://assets/hero/tex/leather_albedo.jpg" id="2_yldfd"]
+[ext_resource type="Texture2D" path="res://assets/hero/tex/leather_normal.jpg" id="3_2rpiv"]
+[ext_resource type="Texture2D" path="res://assets/hero/tex/leather_orm.jpg" id="4_imtoq"]
+
+[resource]
+resource_name = "leather_brown"
+render_priority = 0
+shader = ExtResource("1_lqjue")
+shader_parameter/albedo_tex = ExtResource("2_yldfd")
+shader_parameter/normal_tex = ExtResource("3_2rpiv")
+shader_parameter/orm_tex = ExtResource("4_imtoq")
+shader_parameter/tint = Color(0.62, 0.46, 0.4, 1)
+shader_parameter/lining = null
+shader_parameter/use_lining = null
+shader_parameter/uv_scale = 1.6
+shader_parameter/normal_strength = null
+shader_parameter/roughness_mul = null
+shader_parameter/specular = null
+shader_parameter/metallic_mul = null
+shader_parameter/absorb = 0.3
+shader_parameter/wet_rough = 0.34
+shader_parameter/backlight_amount = null
+shader_parameter/rim_amount = null

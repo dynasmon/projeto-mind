@@ -1,0 +1,14 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/stained_glass.gdshader" id="1_j6p0c"]
+[ext_resource type="Texture2D" path="res://assets/fx/noise.png" id="2_fa6x6"]
+[ext_resource type="Texture2D" path="res://assets/env/tex/lancet_glass.png" id="3_snth1"]
+
+[resource]
+resource_name = "cath_lancet"
+render_priority = 0
+shader = ExtResource("1_j6p0c")
+shader_parameter/tex = ExtResource("3_snth1")
+shader_parameter/noise_tex = ExtResource("2_fa6x6")
+shader_parameter/energy = 1.5
+shader_parameter/flicker = null

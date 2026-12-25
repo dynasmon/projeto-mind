@@ -1,0 +1,27 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/env_pbr.gdshader" id="1_cibjj"]
+[ext_resource type="Texture2D" path="res://assets/env/tex/granite_diff.jpg" id="2_no4lp"]
+[ext_resource type="Texture2D" path="res://assets/env/tex/granite_arm.jpg" id="3_hu86u"]
+[ext_resource type="Texture2D" path="res://assets/fx/noise.png" id="4_2mg1s"]
+[ext_resource type="Texture2D" path="res://assets/env/tex/granite_nor.jpg" id="5_10e7k"]
+
+[resource]
+resource_name = "st_granite"
+render_priority = 0
+shader = ExtResource("1_cibjj")
+shader_parameter/albedo_tex = ExtResource("2_no4lp")
+shader_parameter/normal_tex = ExtResource("5_10e7k")
+shader_parameter/arm_tex = ExtResource("3_hu86u")
+shader_parameter/noise_tex = ExtResource("4_2mg1s")
+shader_parameter/tint = Color(0.74, 0.74, 0.78, 1)
+shader_parameter/desaturate = 0.5
+shader_parameter/uv_scale = Vector2(1, 1)
+shader_parameter/normal_strength = null
+shader_parameter/rough_mul = null
+shader_parameter/metal_mul = null
+shader_parameter/vertex_ao = 1.0
+shader_parameter/edge_wear = null
+shader_parameter/grime = 0.1
+shader_parameter/porosity = 0.5
+shader_parameter/wet_rough = 0.12

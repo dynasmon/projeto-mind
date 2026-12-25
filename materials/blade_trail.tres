@@ -1,0 +1,11 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/blade_trail.gdshader" id="1_h1vma"]
+[ext_resource type="Texture2D" path="res://assets/fx/slash.png" id="2_gj21w"]
+
+[resource]
+resource_name = "blade_trail"
+render_priority = 0
+shader = ExtResource("1_h1vma")
+shader_parameter/tex = ExtResource("2_gj21w")
+shader_parameter/energy = null

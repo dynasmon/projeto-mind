@@ -1,0 +1,10 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/lamp_glass.gdshader" id="1_v05j0"]
+
+[resource]
+resource_name = "pp_security_light_glass"
+render_priority = 0
+shader = ExtResource("1_v05j0")
+shader_parameter/energy = 3.4
+shader_parameter/is_bulb = false

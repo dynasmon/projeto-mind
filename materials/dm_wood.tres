@@ -1,0 +1,24 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/dummy.gdshader" id="1_vv58c"]
+[ext_resource type="Texture2D" path="res://assets/env/tex/wood_diff.jpg" id="2_e0b4q"]
+[ext_resource type="Texture2D" path="res://assets/env/tex/wood_arm.jpg" id="3_pvotv"]
+[ext_resource type="Texture2D" path="res://assets/fx/noise.png" id="4_12hgr"]
+[ext_resource type="Texture2D" path="res://assets/env/tex/wood_nor.jpg" id="5_03ul5"]
+
+[resource]
+resource_name = "dm_wood"
+render_priority = 0
+shader = ExtResource("1_vv58c")
+shader_parameter/use_palette = null
+shader_parameter/albedo_tex = ExtResource("2_e0b4q")
+shader_parameter/normal_tex = ExtResource("5_03ul5")
+shader_parameter/arm_tex = ExtResource("3_pvotv")
+shader_parameter/noise_tex = ExtResource("4_12hgr")
+shader_parameter/pal_color = null
+shader_parameter/pal_mr = null
+shader_parameter/tint = Color(0.8, 0.66, 0.55, 1)
+shader_parameter/uv_scale = Vector2(1.1, 1.1)
+shader_parameter/normal_strength = null
+shader_parameter/absorb = 0.4
+shader_parameter/ember = null

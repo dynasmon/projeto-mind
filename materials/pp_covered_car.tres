@@ -1,0 +1,27 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/env_pbr.gdshader" id="1_nee0k"]
+[ext_resource type="Texture2D" path="res://assets/env/props/tex/pp_covered_car_diff.jpg" id="2_s5io5"]
+[ext_resource type="Texture2D" path="res://assets/env/props/tex/pp_covered_car_arm.jpg" id="3_hmr3x"]
+[ext_resource type="Texture2D" path="res://assets/fx/noise.png" id="4_jimwn"]
+[ext_resource type="Texture2D" path="res://assets/env/props/tex/pp_covered_car_nor.jpg" id="5_2wkc2"]
+
+[resource]
+resource_name = "pp_covered_car"
+render_priority = 0
+shader = ExtResource("1_nee0k")
+shader_parameter/albedo_tex = ExtResource("2_s5io5")
+shader_parameter/normal_tex = ExtResource("5_2wkc2")
+shader_parameter/arm_tex = ExtResource("3_hmr3x")
+shader_parameter/noise_tex = ExtResource("4_jimwn")
+shader_parameter/tint = Color(0.52, 0.52, 0.56, 1)
+shader_parameter/desaturate = 0.4
+shader_parameter/uv_scale = null
+shader_parameter/normal_strength = null
+shader_parameter/rough_mul = null
+shader_parameter/metal_mul = null
+shader_parameter/vertex_ao = null
+shader_parameter/edge_wear = null
+shader_parameter/grime = 0.35
+shader_parameter/porosity = 0.45
+shader_parameter/wet_rough = 0.3

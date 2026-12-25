@@ -1,0 +1,27 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" path="res://shaders/env_pbr.gdshader" id="1_uopqg"]
+[ext_resource type="Texture2D" path="res://assets/env/tex/stone_trim_diff.jpg" id="2_30f8k"]
+[ext_resource type="Texture2D" path="res://assets/env/tex/stone_trim_arm.jpg" id="3_hn644"]
+[ext_resource type="Texture2D" path="res://assets/fx/noise.png" id="4_x4cen"]
+[ext_resource type="Texture2D" path="res://assets/env/tex/stone_trim_nor.jpg" id="5_vwclm"]
+
+[resource]
+resource_name = "st_curb"
+render_priority = 0
+shader = ExtResource("1_uopqg")
+shader_parameter/albedo_tex = ExtResource("2_30f8k")
+shader_parameter/normal_tex = ExtResource("5_vwclm")
+shader_parameter/arm_tex = ExtResource("3_hn644")
+shader_parameter/noise_tex = ExtResource("4_x4cen")
+shader_parameter/tint = Color(0.42, 0.42, 0.45, 1)
+shader_parameter/desaturate = 0.6
+shader_parameter/uv_scale = null
+shader_parameter/normal_strength = null
+shader_parameter/rough_mul = null
+shader_parameter/metal_mul = null
+shader_parameter/vertex_ao = 1.0
+shader_parameter/edge_wear = 0.4
+shader_parameter/grime = 0.3
+shader_parameter/porosity = null
+shader_parameter/wet_rough = 0.16
