@@ -101,8 +101,9 @@ func _on_attack_impact(a: AttackData) -> void:
 	var r := w.arc_radius * a.crescent_scale
 	match a.id:
 		&"spin":
-			Fx.crescent(pos, player.yaw, 0.10, r, Color("9ec5ff"), 0.30)
-			Fx.crescent(pos, player.yaw + PI, -0.10, r * 1.08, Color("ff5a6f"), 0.34)
+			# meia volta na inclinacao: os arcos correm no sentido da lamina
+			Fx.crescent(pos, player.yaw, PI + 0.10, r, Color("9ec5ff"), 0.30)
+			Fx.crescent(pos, player.yaw + PI, PI - 0.10, r * 1.08, Color("ff5a6f"), 0.34)
 			Fx.ground_slam(player.global_position, Color("7aa6ff"), 0.8)
 			camera.add_trauma(0.16)
 		&"wave": camera.add_trauma(0.14)
@@ -121,7 +122,6 @@ func _on_hit(i: Dictionary) -> void:
 	Game.hitstop(i.hitstop)
 	camera.add_trauma(clampf(float(i.shake) * 2.1, 0.04, 0.5))
 	Game.add_hit(i)
-	Sfx.battle_pulse()
 	match kind:
 		&"gun": Sfx.play(&"hit_gun", i.point)
 		&"heavy", &"starter":

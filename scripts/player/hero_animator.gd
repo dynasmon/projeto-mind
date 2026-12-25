@@ -100,12 +100,20 @@ func _loop(clip: StringName, blend: float, speed := 1.0) -> void:
 		if phase > 0.0: visual.anim.seek(phase * visual.anim.get_animation(clip).length, false)
 	visual.anim.speed_scale = speed
 
+## Pose parada de um clipe. O zero vai na velocidade do proprio clipe, nunca em speed_scale:
+## speed_scale = 0 congela tambem a transicao, e o corpo ficava preso na pose anterior
+## (de cabeca para baixo, quando agarrava a parede no meio do mortal).
+func _hold(clip: StringName, at: float, blend: float) -> void:
+	if current == clip and visual.anim.is_playing(): return
+	play(clip, blend, 0.0)
+	visual.anim.seek(at, false)
+
 func _locomotion() -> void:
 	var speed := Vector2(player.velocity.x, player.velocity.z).length()
 	if speed > 0.25 or player.state != Player.State.GROUND: _idle_time = 0.0
 	match player.state:
 		Player.State.LATCH:
-			_loop(&"climb_wall", 0.12, 0.0)
+			_hold(&"climb_wall", 0.0, 0.14)
 		Player.State.DASH:
 			_loop(&"wall_run", 0.05, 0.35)
 		Player.State.AIR:

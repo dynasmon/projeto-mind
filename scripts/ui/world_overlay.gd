@@ -3,12 +3,13 @@ extends Control
 ## Camada projetada do mundo: barras de vida, numeros de dano e esqueleto (tecla K).
 
 const MAX_NUMBERS := 40
-const STYLE := {&"": [34, "f3efe6"], &"heavy": [50, "ff5d70"], &"starter": [46, "8fd3ff"], &"gun": [27, "ffd98a"]}
+const STYLE := {&"": [38, "f1e6cf"], &"heavy": [56, "ff4a5c"], &"starter": [50, "9db9ff"], &"gun": [29, "f0c070"]}
 
 var hud: Hud
 var show_skeleton := false
 var _nums: Array[Dictionary] = []
 var _bars := {}
+var _frame: UiKit.Frame
 
 func _init(h: Hud) -> void:
 	hud = h
@@ -16,6 +17,9 @@ func _init(h: Hud) -> void:
 	UiKit.full(self)
 
 func _ready() -> void:
+	_frame = UiKit.Frame.new("bar", 34.0, 0.0, 0.0)
+	_frame.fill = Color(0, 0, 0, 0)
+	_frame.fill_low = _frame.fill
 	for d in hud.dummies:
 		_bars[d] = {"chip": float(d.max_hp), "hold": 0.0, "a": 0.0, "hit": 0.0}
 		d.hit.connect(func(_d: Dummy, _n: int, _k: StringName) -> void:
@@ -57,13 +61,19 @@ func _draw() -> void:
 		var dist := cam.global_position.distance_to(p3)
 		var s := clampf(9.0 / dist, 0.55, 1.15)
 		var p := cam.unproject_position(p3)
-		var w := (150.0 if t.max_hp > 300 else 116.0) * s
-		var h := 7.0 * s
+		var w := (158.0 if t.max_hp > 300 else 124.0) * s
+		var h := 9.0 * s
 		var r := Rect2(p.x - w * 0.5, p.y - h, w, h)
-		draw_rect(r.grow(2.0), Color(0.02, 0.024, 0.04, 0.72 * b.a))
-		draw_rect(Rect2(r.position, Vector2(w * float(b.chip) / t.max_hp, h)), Color(1.0, 0.86, 0.72, 0.85 * b.a))
-		draw_rect(Rect2(r.position, Vector2(w * float(t.hp) / t.max_hp, h)), Color(UiKit.CRIMSON.lerp(Color.WHITE, float(b.hit) * 0.7), b.a))
-		draw_rect(r.grow(2.0), Color(1, 1, 1, 0.22 * b.a), false, 1.0)
+		draw_rect(r.grow(1.0), Color(0.03, 0.015, 0.02, 0.82 * b.a))
+		draw_rect(Rect2(r.position, Vector2(w * float(b.chip) / t.max_hp, h)), Color(1.0, 0.80, 0.55, 0.85 * b.a))
+		var live := Rect2(r.position, Vector2(w * float(t.hp) / t.max_hp, h))
+		var red := UiKit.CRIMSON.lerp(Color.WHITE, float(b.hit) * 0.7)
+		var bright := UiKit.CRIMSON_HOT.lerp(Color.WHITE, float(b.hit) * 0.7)
+		draw_polygon(PackedVector2Array([live.position, Vector2(live.end.x, live.position.y), live.end, Vector2(live.position.x, live.end.y)]), PackedColorArray([Color(bright, b.a), Color(bright, b.a), Color(red, b.a), Color(red, b.a)]))
+		# a moldura tem 30 de altura e o vao interno 14: o ferro abraca a barra
+		_frame.scale = h / 12.0
+		_frame.tint = Color(1, 1, 1, b.a)
+		draw_style_box(_frame, r.grow_individual(24.0 * _frame.scale, 9.0 * _frame.scale, 24.0 * _frame.scale, 9.0 * _frame.scale))
 	var f := UiKit.font("impact")
 	for n in _nums:
 		if cam.is_position_behind(n.p): continue

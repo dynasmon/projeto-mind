@@ -248,8 +248,9 @@ func _showcase_transform() -> Transform3D:
 func _menu_transform() -> Transform3D:
 	var o := target.get_global_transform_interpolated().origin
 	var t := _time * 0.055
-	var pos := o + Vector3(1.75 + 0.55 * sin(t), 0.78 + 0.16 * sin(t * 1.7), 3.35 + 0.35 * cos(t * 1.3))
-	var look := o + Vector3(-0.95 + 0.25 * sin(t * 0.8), 2.55 + 0.12 * sin(t * 1.1), -7.0)
+	# o arco do menu ocupa a esquerda: o personagem fica no meio e a catedral, a direita
+	var pos := o + Vector3(1.35 + 0.42 * sin(t), 0.78 + 0.16 * sin(t * 1.7), 3.35 + 0.30 * cos(t * 1.3))
+	var look := o + Vector3(-3.05 + 0.25 * sin(t * 0.8), 2.55 + 0.12 * sin(t * 1.1), -7.0)
 	return Transform3D(Basis.looking_at(look - pos, Vector3.UP), pos)
 
 func _apply_shake(real: float) -> void:

@@ -227,7 +227,8 @@ func _feet(sk: Skeleton3D, inv: Transform3D, delta: float) -> void:
 			if n.y < 0.6: n = Vector3.UP
 		var k := 1.0 - exp(-16.0 * delta)
 		_foot_off[i] = lerpf(_foot_off[i], off, k)
-		_foot_n[i] = (_foot_n[i] as Vector3).slerp(n, k).normalized()
+		# lerp, nao slerp: entre duas normais quase iguais o eixo do slerp perde precisao e o motor acusa erro a cada quadro
+		_foot_n[i] = (_foot_n[i] as Vector3).lerp(n, k).normalized()
 		hits[i] = _foot_off[i]
 	var w := foot_weight if on else 0.0
 	_pelvis_drop = lerpf(_pelvis_drop, minf(minf(hits[0], hits[1]), 0.0) * w, 1.0 - exp(-12.0 * delta))

@@ -72,8 +72,8 @@ func _init() -> void:
 		ProjectSettings.set_setting("autoload/" + id, "*" + String(auto[id]))
 	var s := {
 		"application/run/main_scene": "res://scenes/main.tscn",
-		"application/config/icon": "res://assets/ui/icon.svg",
-		"application/boot_splash/bg_color": Color(0.012, 0.014, 0.022),
+		"application/config/icon": "res://assets/ui/icon.png",
+		"application/boot_splash/bg_color": Color(0.031, 0.016, 0.024),
 		"application/boot_splash/show_image": false,
 		"application/config/use_custom_user_dir": true,
 		"application/config/custom_user_dir_name": "ProjetoMind",
@@ -83,6 +83,10 @@ func _init() -> void:
 		"display/window/size/window_height_override": 720,
 		"display/window/stretch/mode": "canvas_items",
 		"display/window/stretch/aspect": "expand",
+		"display/mouse_cursor/custom_image": "res://assets/ui/gothic/cursor.png",
+		"display/mouse_cursor/custom_image_hotspot": Vector2(3, 3),
+		# os ornamentos da interface tem o dobro da resolucao: sem mipmaps serrilham em telas menores
+		"rendering/textures/canvas_textures/default_texture_filter": 2,
 		"rendering/renderer/rendering_method.mobile": "gl_compatibility",
 		"rendering/rendering_device/fallback_to_opengl3": true,
 		"rendering/rendering_device/fallback_to_vulkan": true,

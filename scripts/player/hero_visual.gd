@@ -140,9 +140,15 @@ func set_sword(mesh_name: String) -> void:
 func mesh_of(id: String) -> Mesh:
 	return _meshes.get(id)
 
-## Transform mundial da lamina (base em +Y a partir do punho).
+## A lamina como ela aparece na tela neste quadro (sobe em +Y a partir do punho): a pose atual
+## sobre o corpo interpolado. So' vale depois de `skeleton_updated`; antes, a pose e' a do quadro anterior.
 func blade_transform() -> Transform3D:
-	return hand_sword.global_transform
+	var body := get_parent_node_3d()
+	return body.get_global_transform_interpolated() * body.global_transform.affine_inverse() * hand_sword.global_transform
+
+## Do punho ate' a ponta da lamina (m).
+func blade_reach() -> float:
+	return hand_sword.mesh.get_aabb().end.y
 
 func muzzle(side: int) -> Vector3:
 	return hand_guns[side].global_transform * Vector3(0.21, 0.065, 0.0)

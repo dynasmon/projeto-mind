@@ -42,9 +42,9 @@ func _init() -> void:
 		base2.merge(clip("sword_regular_b"))
 		base3.merge(c3)
 		w.combo = [attack("slash1", base1), attack("slash2", base2), attack("slash3", base3)]
-		w.starter = attack("starter", clip("sword_dash_rm", {"duration": .24, "damage": 30, "use_dash_range": true, "arc_cos": .2, "kind": &"starter", "lift": 4.8 if h else 3.4, "lunge": 1.55 if h else 1.35, "color": Color("7acbff"), "trail_width": 1.2, "crescent": true, "crescent_tilt": 8.0, "crescent_scale": 1.1, "recover": .45}))
-		w.launcher = attack("launcher", clip("sword_regular_a", {"duration": .34, "damage": 36, "range_bonus": .45, "arc_cos": 0.0, "kind": &"heavy", "lift": 10.2 if h else 8.8, "lunge": 0.0, "color": Color("ff6b7d"), "trail_width": 1.3, "crescent": true, "crescent_tilt": 72.0, "crescent_scale": 1.05, "recover": .5}))
-		w.spin = attack("spin", clip("sword_regular_b", {"t_from": .17, "t_hit": .27, "t_to": .34, "duration": .42, "damage": 44, "range_bonus": .65, "arc_cos": -1.0, "kind": &"heavy", "lift": 1.8, "lunge": 0.0, "color": Color("9ec5ff"), "trail_width": 1.3, "body_spin": 1.0, "crescent": true, "crescent_scale": 1.0, "recover": .45, "hit_fraction": .3}))
+		w.starter = attack("starter", clip("sword_dash_rm", {"duration": .24, "damage": 30, "use_dash_range": true, "arc_cos": .2, "kind": &"starter", "lift": 4.8 if h else 3.4, "lunge": 1.55 if h else 1.35, "color": Color("7acbff"), "trail_width": 1.2, "crescent": true, "crescent_tilt": 188.0, "crescent_scale": 1.1, "recover": .45}))
+		w.launcher = attack("launcher", clip("sword_regular_a", {"duration": .34, "damage": 36, "range_bonus": .45, "arc_cos": 0.0, "kind": &"heavy", "lift": 10.2 if h else 8.8, "lunge": 0.0, "color": Color("ff6b7d"), "trail_width": 1.3, "crescent": true, "crescent_tilt": -72.0, "crescent_scale": 1.05, "recover": .5}))
+		w.spin = attack("spin", clip("sword_regular_b", {"t_from": .17, "t_hit": .27, "t_to": .34, "duration": .42, "damage": 44, "range_bonus": .65, "arc_cos": -1.0, "kind": &"heavy", "lift": 1.8, "lunge": 0.0, "color": Color("9ec5ff"), "trail_width": 1.3, "body_spin": -1.0, "crescent": true, "crescent_scale": 1.0, "recover": .45, "hit_fraction": .3}))
 		var cq := clip("sword_attack") if one else (clip("two_handed_horizontal_swing", {"recover": .5}) if h else clip("sword_regular_a"))
 		cq.merge({"duration": .32, "damage": 42, "kind": &"heavy", "lift": 2.5, "lunge": 0.0, "color": Color("ff4f68"), "trail_width": 1.4})
 		w.wave = attack("wave", cq)

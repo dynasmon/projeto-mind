@@ -48,11 +48,13 @@ var _dissolve_hand := 1.0
 var _dissolve_back := 0.0
 var _charge := 0.1
 var _trail: BladeTrail
+var _trail_on := false
 
 func _ready() -> void:
 	_trail = BladeTrail.new()
 	_trail.name = "Rastro"
 	add_child(_trail)
+	player.visual.skeleton.skeleton_updated.connect(_sample_trail)
 
 func aiming() -> bool:
 	return gun_pose > 0.0 and player.pistols_equipped
@@ -102,9 +104,7 @@ func _physics_process(delta: float) -> void:
 		if combo_reset <= 0.0: combo_step = 0
 	if combo_timer > 0.0:
 		combo_timer -= delta
-		if combo_timer <= 0.0:
-			combo_hits = 0
-			combo_changed.emit(0)
+		if combo_timer <= 0.0: clear_combo()
 	if _pending:
 		_pending_t -= delta
 		if _pending_t <= 0.0: _flush()
@@ -167,7 +167,7 @@ func _begin(a: AttackData, turn := true) -> void:
 	last_attack = a.id
 	if not player.is_on_floor() and player.velocity.y < 2.0: player.velocity.y = 2.0
 	player.animator.attack(a, _pending_t)
-	_trail.begin(a, player.weapon)
+	_trail.begin(a, player.weapon, player.visual.blade_reach())
 	attack_started.emit(a)
 
 ## Avanco encurtado para nao atravessar o alvo.
@@ -253,6 +253,12 @@ func melee(reach: float, arc_cos: float, damage: int, kind: StringName, lift: fl
 			apply_hit(t, damage, kind, lift, t.hit_point(player.chest()), to.normalized())
 			n += 1
 	return n
+
+func clear_combo() -> void:
+	combo_timer = 0.0
+	if combo_hits == 0: return
+	combo_hits = 0
+	combo_changed.emit(0)
 
 func apply_hit(t: Dummy, damage: int, kind: StringName, lift: float, point: Vector3, dir: Vector3) -> void:
 	if not t.alive: return
@@ -358,4 +364,8 @@ func update_visual(delta: float) -> void:
 	var two := wp.two_handed and in_hand and (hitting or (on_guard and wp.guard_two_hands))
 	rig.grip_offset = wp.left_grip
 	rig.grip_weight = move_toward(rig.grip_weight, 1.0 if two else 0.0, delta * (14.0 if two else 7.0))
-	_trail.sample(v.blade_transform(), player, player.animator.attacking() and in_hand)
+	_trail_on = player.animator.attacking() and in_hand
+
+## O rastro le a lamina so' depois da animacao e da IK do quadro; em _process ele ficaria um quadro atras da espada.
+func _sample_trail() -> void:
+	if not Engine.is_in_physics_frame(): _trail.sample(player.visual.blade_transform(), player, _trail_on)

@@ -1,6 +1,6 @@
 # Créditos e licenças
 
-Projeto Mind reúne modelagem própria (catedral, prédios, armas, bonecos, efeitos e interface) e os recursos livres abaixo.
+Projeto Mind reúne modelagem própria (catedral, prédios, armas, bonecos, efeitos e ornamentos da interface), trilha própria e os recursos livres abaixo.
 Itens **CC BY** exigem esta atribuição: mantenha o arquivo junto do jogo se for distribuí-lo.
 
 ## Personagem
@@ -22,11 +22,20 @@ Texto da licença CC BY 4.0: https://creativecommons.org/licenses/by/4.0/deed.pt
 
 Texturas e objetos digitalizados: Poly Haven (https://polyhaven.com), CC0. O céu é gerado por shader.
 
-## Música (OpenGameArt.org, CC0)
+## Música
 
-- Boss Battle #9: nene (batalha)
-- Cathedral: Umplix (menu)
-- Cold Silence: Eponasoft (exploração)
+**Réquiem em Dó Menor**, o tema do treino, é uma composição própria: oito arranjos, do lento ao metal, que acompanham o combo.
+Os instrumentos vêm de gravações livres:
+
+| Instrumento | Autoria | Licença | Alteração |
+|---|---|---|---|
+| Bateria (MuldjordKit, https://drumgizmo.org) | Lars Muldjord / DrumGizmo | CC BY 4.0 | tocada pelas partituras do jogo, equalizada e mixada |
+| Guitarras (Guitar-TECHS, https://zenodo.org/records/14963133) | Hegel Pedroza, Wallace Abreu, Ryan M. Corey e Iran R. Roman | CC BY 4.0 | notas isoladas, reafinadas, amplificadas e mixadas |
+| Baixo (Growlybass) e voz (Legato Vocal) | Karoryfer Samples | CC0 | tocados pelas partituras do jogo |
+| Piano (Splendid Grand Piano) | AKAI | domínio público | tocado pelas partituras do jogo |
+| Órgão, cordas, cravo, harpa, sinos e tímpanos (VCSL e VSCO 2 CE) | Versilian Studios | CC0 | tocados pelas partituras do jogo |
+
+Menu: Cathedral, por Umplix (OpenGameArt.org, CC0).
 
 ## Sons (OpenGameArt.org, CC0)
 
@@ -43,8 +52,9 @@ Os sons do jogo são misturas dessas gravações com camadas sintetizadas.
 
 ## Fontes (SIL Open Font License 1.1)
 
-- Cinzel e Cinzel Decorative: Natanael Gama
-- Barlow Condensed: Jeremy Tribby
+- UnifrakturCook: j. 'mach' wust e Peter Wiegel (títulos)
+- New Rocker: Pablo Impallari, Brenda Gallo e Rodrigo Fuenzalida (números)
+- Grenze e Grenze Gotisch: The Grenze Project Authors / Omnibus-Type (textos e menus)
 
 Os textos da licença estão em `assets/fonts/`.
 

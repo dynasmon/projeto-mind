@@ -1,5 +1,5 @@
 extends Node
-## Autoload "Sfx": banco de sons, vozes reutilizadas, musica com transicao e ambiente.
+## Autoload "Sfx": banco de sons, vozes reutilizadas, musica que acompanha o combo e ambiente.
 
 const DIR := "res://assets/audio/"
 ## id: [variacoes, volume dB, variacao de tom, vozes simultaneas, intervalo minimo (s), barramento]
@@ -43,9 +43,11 @@ const BANK := {
 	&"ui_open": [1, -13.0, 0.0, 1, 0.05, &"Interface"],
 	&"ui_equip": [2, -11.0, 0.04, 2, 0.05, &"Interface"],
 	&"ui_start": [1, -5.0, 0.0, 1, 0.10, &"Interface"],
+	# a musica ficou mais pesada: pratos, bumbo e subgrave em cima da batida
+	&"swell": [2, -7.0, 0.0, 2, 0.20, &"Musica"],
+	&"surge": [3, -7.0, 0.0, 2, 0.20, &"Musica"],
 }
-const MUSIC := {&"menu": -1.5, &"calm": -6.5, &"battle": -4.5}
-const LOOP_FROM := {&"battle": 16.991}
+const MUSIC := {&"menu": -1.5, &"combo": -4.0}
 
 var _streams := {}
 var _voices3d: Array[AudioStreamPlayer3D] = []
@@ -56,10 +58,14 @@ var _last_variant := {}
 var _music: Array[AudioStreamPlayer] = []
 var _music_id: StringName = &""
 var _music_i := 0
-var _fade: Tween
+var _fades: Array[Tween] = [null, null]
 var _muffle: Tween
 var _rain: AudioStreamPlayer
-var _battle := 0.0
+var _score: AudioStreamSynchronized       ## os oito arranjos do treino
+var _conductor := Conductor.new()
+var _clock := 0.0                         ## tempo da musica desde que comecou, contando as voltas
+var _clock_pos := 0.0
+var _sent := PackedFloat32Array()
 
 func _enter_tree() -> void:
 	_setup_buses()
@@ -88,6 +94,7 @@ func _ready() -> void:
 	_rain = AudioStreamPlayer.new()
 	_rain.bus = &"Ambiente"
 	add_child(_rain)
+	_conductor.surged.connect(func(l: int) -> void: play(&"swell" if l < 3 else &"surge"))
 
 func _setup_buses() -> void:
 	if AudioServer.get_bus_index("Efeitos") >= 0: return
@@ -108,8 +115,8 @@ func _setup_buses() -> void:
 	# a musica abaixa sozinha quando os golpes falam mais alto
 	var duck := AudioEffectCompressor.new()
 	duck.sidechain = &"Efeitos"
-	duck.threshold = -20.0
-	duck.ratio = 2.6
+	duck.threshold = -15.0
+	duck.ratio = 1.7
 	duck.attack_us = 4000.0
 	duck.release_ms = 280.0
 	AudioServer.add_bus_effect(AudioServer.get_bus_index("Musica"), duck)
@@ -122,8 +129,9 @@ func _setup_buses() -> void:
 	lim.ceiling_db = -0.8
 	AudioServer.add_bus_effect(0, lim)
 
-## Carrega os sons curtos; as musicas entram sob demanda.
+## Carrega os sons curtos e os arranjos do treino: nada engasga no primeiro golpe. A musica do menu entra sob demanda.
 func preload_bank() -> void:
+	if _score == null: _score = _load_score()
 	for id: StringName in BANK:
 		var a: Array[AudioStream] = []
 		for i in int(BANK[id][0]):
@@ -171,7 +179,7 @@ func _active(id: StringName) -> int:
 ## Silencia tudo antes de fechar: a thread de audio solta os recursos com calma.
 func shutdown() -> void:
 	set_process(false)
-	if _fade: _fade.kill()
+	for t in _fades: if t: t.kill()
 	for p: Node in _music + _voices: p.stop()
 	for p in _voices3d: p.stop()
 	_rain.stop()
@@ -187,34 +195,77 @@ func stop_all() -> void:
 func music(id: StringName, fade := 1.8) -> void:
 	if id == _music_id: return
 	_music_id = id
-	var old := _music[_music_i]
+	_fade_to(_music_i, -60.0, fade * 1.2, true)
+	var track := _track(id)
+	if track == null: return
 	_music_i = 1 - _music_i
-	var new := _music[_music_i]
-	if _fade: _fade.kill()
-	_fade = create_tween().set_parallel()
-	_fade.tween_property(old, "volume_db", -60.0, fade * 1.2)
-	_fade.chain().tween_callback(old.stop)
-	var path := "%smusic/%s.ogg" % [DIR, id]
-	if id == &"" or not ResourceLoader.exists(path): return
-	new.stream = load(path)
-	if new.stream is AudioStreamOggVorbis:
-		var ogg := new.stream as AudioStreamOggVorbis
-		ogg.loop = true
-		ogg.loop_offset = LOOP_FROM.get(id, 0.0)   # a abertura toca uma vez so'
-	new.volume_db = -40.0
-	new.play()
-	var t := create_tween()
-	t.tween_property(new, "volume_db", MUSIC[id], fade).set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	var p := _music[_music_i]
+	if id == &"combo":
+		_conductor.reset()
+		_clock = 0.0
+		_clock_pos = 0.0
+		_send_mix()
+	p.stream = track
+	p.volume_db = -40.0
+	p.play()
+	_fade_to(_music_i, MUSIC[id], fade, false)
 
-## A luta chama a musica de batalha; depois de um tempo sem golpes ela volta ao ambiente.
-func battle_pulse() -> void:
-	_battle = 9.0
-	if _music_id == &"calm": music(&"battle", 0.7)
+func _track(id: StringName) -> AudioStream:
+	if id == &"combo":
+		if _score == null: _score = _load_score()
+		return _score
+	var path := "%smusic/%s.ogg" % [DIR, id]
+	if id == &"" or not ResourceLoader.exists(path): return null
+	var ogg := load(path) as AudioStreamOggVorbis
+	ogg.loop = true
+	return ogg
+
+## Os arranjos tem a mesma duracao, andamento e harmonia: tocam sempre juntos e so' o volume de cada um muda.
+func _load_score() -> AudioStreamSynchronized:
+	var s := AudioStreamSynchronized.new()
+	s.stream_count = Conductor.LEVELS
+	for i in Conductor.LEVELS:
+		var ogg := load("%smusic/combo_%d.ogg" % [DIR, i]) as AudioStreamOggVorbis
+		ogg.loop = true
+		s.set_sync_stream(i, ogg)
+	return s
+
+func _fade_to(i: int, db: float, time: float, stop: bool) -> void:
+	if _fades[i]: _fades[i].kill()
+	var t := create_tween()
+	t.tween_property(_music[i], "volume_db", db, time).set_ease(Tween.EASE_IN if stop else Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+	if stop: t.tween_callback(_music[i].stop)
+	_fades[i] = t
+
+## O treino recomecou do zero: a musica volta direto ao lento.
+func relax() -> void: _conductor.relax()
+
+## Intensidade que se ouve agora, de 0 (lento) a 7 (metal).
+func intensity() -> int: return _conductor.level if _music_id == &"combo" else 0
+
+## Batida de 0 a 1, mais forte quanto mais pesada a musica: a interface pulsa junto.
+func pulse() -> float:
+	if _music_id != &"combo": return 0.0
+	return exp(-8.0 * fposmod(_clock, Conductor.BEAT) / Conductor.BEAT) * _conductor.level / 7.0
 
 func _process(delta: float) -> void:
-	if _battle > 0.0 and not get_tree().paused:
-		_battle -= delta
-		if _battle <= 0.0 and _music_id == &"battle": music(&"calm", 4.0)
+	if _music_id != &"combo": return
+	var pos := _music[_music_i].get_playback_position()
+	var length := _score.get_sync_stream(0).get_length()
+	var gone := fposmod(pos - _clock_pos, length)
+	if gone < length * 0.5:                   # um recuo minusculo do relogio nao conta como uma volta inteira
+		_clock += gone
+		_clock_pos = pos
+	_conductor.advance(_clock, Game.intensity(), delta / maxf(Engine.time_scale, 0.01))
+	_send_mix()
+
+func _send_mix() -> void:
+	_sent.resize(Conductor.LEVELS)
+	for i in Conductor.LEVELS:
+		var v := _conductor.volume(i)
+		if is_equal_approx(v, _sent[i]) and v != 0.0: continue
+		_sent[i] = v
+		_score.set_sync_stream_volume(i, v)
 
 func muffle(on: bool) -> void:
 	if _muffle: _muffle.kill()

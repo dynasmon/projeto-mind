@@ -1,14 +1,20 @@
 class_name BladeTrail
 extends MeshInstance3D
 ## Rastro da lamina: fita gerada a partir das posicoes reais do fio durante o golpe.
-## Entre dois quadros o arco e' reconstruido por interpolacao esferica em torno do tronco,
-## entao a curva fica lisa mesmo com poucos quadros por golpe.
+## Em um quadro a espada varre dezenas de graus; entre as amostras a curva e' Catmull-Rom no tempo,
+## entao o arco sai liso, sem quinas, mesmo com poucos quadros por golpe.
 
 const LIFE := 0.20
-const MAX_SAMPLES := 48
+const MIN_STEP := 0.04                    ## amostras mais proximas que isto (m) viram uma so': pausa de impacto e fps alto
 const COLUMNS := [0.0, 0.05, 0.16, 0.45, 1.0]
 
-var _pts: Array[Dictionary] = []          ## {tip, base, c, t}
+class Sample:
+	var tip: Vector3
+	var base: Vector3
+	var c: Vector3                        ## tronco: centro do arco
+	var t: float
+
+var _pts: Array[Sample] = []
 var _mesh := ArrayMesh.new()
 var _clock := 0.0
 var _emit_from := 0.0
@@ -27,12 +33,13 @@ func _ready() -> void:
 	extra_cull_margin = 4.0
 	material_override = load("res://materials/blade_trail.tres")
 
-func begin(a: AttackData, w: WeaponData) -> void:
+## `reach`: do punho a ponta da lamina. O comprimento da arma inclui o cabo e jogaria o rastro para fora da espada.
+func begin(a: AttackData, w: WeaponData, reach: float) -> void:
 	if _pts.size() > 0: _pts.clear()
 	_color = a.color
 	_width = a.trail_width
 	_from = w.blade_from
-	_to = w.length * 0.99
+	_to = reach
 	# so' o corte deixa rastro: a armada do golpe fica de fora
 	var windup := a.duration * w.speed_mult * a.hit_fraction
 	_emit_from = _clock + windup * 0.42
@@ -43,35 +50,53 @@ func sample(blade: Transform3D, player: Player, active: bool) -> void:
 	_clock += get_process_delta_time()
 	if active and _clock >= _emit_from and _clock < _emit_until:
 		var y := blade.basis.y.normalized()
-		var c := player.get_global_transform_interpolated().origin + Vector3(0, 1.2, 0)
-		_push({"tip": blade.origin + y * _to, "base": blade.origin + y * _from, "c": c, "t": _clock})
-	while _pts.size() > 0 and _clock - float(_pts[0].t) > LIFE: _pts.pop_front()
+		var s := Sample.new()
+		s.tip = blade.origin + y * _to
+		s.base = blade.origin + y * _from
+		s.c = player.get_global_transform_interpolated().origin + Vector3(0, 1.2, 0)
+		s.t = _clock
+		if _pts.size() > 1 and _pts[-2].tip.distance_squared_to(s.tip) < MIN_STEP * MIN_STEP: _pts[-1] = s
+		else: _pts.append(s)
+	while _pts.size() > 0 and _clock - _pts[0].t > LIFE: _pts.pop_front()
 	_rebuild()
 
-func _push(s: Dictionary) -> void:
-	if _pts.size() > 0:
-		var p: Dictionary = _pts[-1]
-		var a: Vector3 = p.tip - p.c
-		var b: Vector3 = s.tip - s.c
-		var steps := clampi(int(a.angle_to(b) / 0.13), 1, 14)
-		for i in range(1, steps):
-			var k := float(i) / steps
-			var c: Vector3 = (p.c as Vector3).lerp(s.c, k)
-			_pts.append({"tip": c + _arc(a, b, k), "base": c + _arc(p.base - p.c, s.base - s.c, k), "c": c, "t": lerpf(p.t, s.t, k)})
-	_pts.append(s)
-	while _pts.size() > MAX_SAMPLES * 2: _pts.pop_front()
-
-static func _arc(a: Vector3, b: Vector3, k: float) -> Vector3:
-	var la := a.length()
-	var lb := b.length()
-	if la < 0.01 or lb < 0.01: return a.lerp(b, k)
-	return (a / la).slerp(b / lb, k) * lerpf(la, lb, k)
-
-## Quatro colunas na largura: o fio fica fino e liso mesmo quando a fita abre em leque.
+## Curva pelas amostras. A ponta e' interpolada em direcao e distancia ao tronco: assim o arco nao achata a 30 fps.
 func _rebuild() -> void:
 	_mesh.clear_surfaces()
-	var n := _pts.size()
-	if n < 3: return
+	var last := _pts.size() - 1
+	if last < 2: return
+	var tips := PackedVector3Array()
+	var bases := PackedVector3Array()
+	var ages := PackedFloat32Array()
+	for i in last:
+		var a := _pts[i]
+		var b := _pts[i + 1]
+		var p := _pts[maxi(i - 1, 0)]
+		var q := _pts[mini(i + 2, last)]
+		var tb := b.t - a.t
+		var tp := p.t - a.t
+		var tq := q.t - a.t
+		var va := a.tip - a.c
+		var vb := b.tip - b.c
+		var vp := p.tip - p.c
+		var vq := q.tip - q.c
+		var steps := clampi(ceili(va.angle_to(vb) / 0.13), 1, 14)
+		for j in steps:
+			var k := float(j) / steps
+			var dir := va.normalized().cubic_interpolate_in_time(vb.normalized(), vp.normalized(), vq.normalized(), k, tb, tp, tq).normalized()
+			var far := cubic_interpolate_in_time(va.length(), vb.length(), vp.length(), vq.length(), k, tb, tp, tq)
+			tips.append(a.c.lerp(b.c, k) + dir * (far + 0.05 * _width))
+			bases.append(a.base.cubic_interpolate_in_time(b.base, p.base, q.base, k, tb, tp, tq))
+			ages.append(_clock - lerpf(a.t, b.t, k))
+	var head := _pts[last]
+	tips.append(head.tip + (head.tip - head.c).normalized() * 0.05 * _width)
+	bases.append(head.base)
+	ages.append(_clock - head.t)
+	_build(tips, bases, ages)
+
+## Cinco colunas na largura: o fio fica fino e liso mesmo quando a fita abre em leque.
+func _build(tips: PackedVector3Array, bases: PackedVector3Array, ages: PackedFloat32Array) -> void:
+	var n := tips.size()
 	var w := COLUMNS.size()
 	var verts := PackedVector3Array()
 	var uvs := PackedVector2Array()
@@ -82,17 +107,17 @@ func _rebuild() -> void:
 	cols.resize(n * w)
 	idx.resize((n - 1) * (w - 1) * 6)
 	var k := 0
+	var loose := clampf((_clock - _emit_until) / 0.05 + 0.4, 0.0, 1.0)
 	for i in n:
-		var s: Dictionary = _pts[i]
-		var age := clampf((_clock - float(s.t)) / LIFE, 0.0, 1.0)
+		var age := clampf(ages[i] / LIFE, 0.0, 1.0)
 		var u := float(i) / (n - 1)
-		var tip: Vector3 = s.tip + (s.tip - s.c).normalized() * 0.05 * _width
-		var base: Vector3 = tip.lerp(s.base, lerpf(0.30, 1.0, u))
+		var tip := tips[i]
+		var base := tip.lerp(bases[i], lerpf(0.30, 1.0, u))
 		for j in w:
 			var v: float = COLUMNS[j]
 			verts[i * w + j] = tip.lerp(base, v)
 			uvs[i * w + j] = Vector2(u, v)
-			cols[i * w + j] = Color(age, u, 0.0, 1.0)
+			cols[i * w + j] = Color(age, u, loose, 1.0)
 			if i < n - 1 and j < w - 1:
 				var a := i * w + j
 				idx[k] = a

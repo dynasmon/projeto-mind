@@ -24,16 +24,16 @@ func _ready() -> void:
 	_fade.z_index = 50
 	_fade.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_fade)
-	_toast = UiKit.label("", 28, UiKit.IVORY, "bold", HORIZONTAL_ALIGNMENT_CENTER)
+	_toast = UiKit.label("", 36, UiKit.IVORY, "title700", HORIZONTAL_ALIGNMENT_CENTER)
 	_toast.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	_toast.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	_toast.offset_top = -214
-	_toast.offset_bottom = -176
+	_toast.offset_top = -286
+	_toast.offset_bottom = -240
 	_toast.modulate.a = 0.0
 	_toast.add_theme_constant_override("outline_size", 8)
 	_toast.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.5))
 	add_child(_toast)
-	_perf = UiKit.label("", 21, UiKit.GOLD, "bold")
+	_perf = UiKit.label("", 22, UiKit.GOLD, "bold")
 	_perf.position = Vector2(12, 6)
 	_perf.z_index = 60
 	_perf.add_theme_constant_override("outline_size", 6)

@@ -16,26 +16,32 @@ func _ready() -> void:
 	var m := MarginContainer.new()
 	UiKit.full(m)
 	for s: String in ["left", "right"]: m.add_theme_constant_override("margin_" + s, 150)
-	m.add_theme_constant_override("margin_top", 86)
-	m.add_theme_constant_override("margin_bottom", 60)
+	m.add_theme_constant_override("margin_top", 44)
+	m.add_theme_constant_override("margin_bottom", 36)
 	add_child(m)
-	var v := UiKit.vbox(14)
+	var v := UiKit.vbox(10)
 	m.add_child(v)
-	v.add_child(UiKit.label("Opções", 54, UiKit.IVORY, "title700"))
-	v.add_child(UiKit.Rule.new())
-	_tabs = UiKit.Tabs.new(["VÍDEO", "SOM", "CONTROLES", "JOGO"])
+	v.add_child(UiKit.label("Opções", 88, UiKit.IVORY, "logo"))
+	v.add_child(UiKit.Rule.new(40))
+	_tabs = UiKit.Tabs.new(["Vídeo", "Som", "Controles", "Jogo"])
 	_tabs.changed.connect(_show)
 	v.add_child(_tabs)
+	var panel := PanelContainer.new()
+	var iron := UiKit.panel_box(0.74, 40)
+	iron.content_margin_left = 66
+	iron.content_margin_right = 60
+	panel.add_theme_stylebox_override("panel", iron)
+	panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	v.add_child(panel)
 	var stack := Control.new()
-	stack.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	v.add_child(stack)
+	panel.add_child(stack)
 	for rows: Array in [_video(), _audio(), _controls(), _game()]:
 		var sc := ScrollContainer.new()
 		UiKit.full(sc)
 		sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		sc.follow_focus = true
 		var box := UiKit.vbox(2)
-		box.custom_minimum_size.x = 980
+		box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		sc.add_child(box)
 		for r: Control in rows:
 			box.add_child(r)
@@ -44,10 +50,10 @@ func _ready() -> void:
 		_pages.append(sc)
 	var foot := UiKit.hbox(24)
 	v.add_child(foot)
-	_hint = UiKit.label("", 23, UiKit.MUTED)
+	_hint = UiKit.label("", 25, UiKit.GOLD)
 	_hint.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	foot.add_child(_hint)
-	_info = UiKit.label("", 21, Color(UiKit.MUTED, 0.8), "body", HORIZONTAL_ALIGNMENT_RIGHT)
+	_info = UiKit.label("", 22, Color(UiKit.MUTED, 0.9), "body", HORIZONTAL_ALIGNMENT_RIGHT)
 	foot.add_child(_info)
 	var b := UiKit.hbox(10)
 	v.add_child(b)
@@ -84,7 +90,7 @@ func _video() -> Array:
 func _audio() -> Array:
 	return [
 		SettingRow.slider("audio/master", "Volume geral", 0.0, 1.0, 0.05, _pct),
-		SettingRow.slider("audio/music", "Música", 0.0, 1.0, 0.05, _pct, "A trilha cresce durante a luta e volta à calma sozinha."),
+		SettingRow.slider("audio/music", "Música", 0.0, 1.0, 0.05, _pct, "Começa lenta e vira rock cada vez mais pesado conforme o combo e o estilo sobem."),
 		SettingRow.slider("audio/sfx", "Efeitos", 0.0, 1.0, 0.05, _pct),
 		SettingRow.slider("audio/ambience", "Ambiente", 0.0, 1.0, 0.05, _pct, "Chuva, fogo e trovões."),
 	]

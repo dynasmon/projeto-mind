@@ -9,6 +9,25 @@ var c: Node
 var failures := 0
 var checks := 0
 var _hits: Array[Dictionary] = []
+var _watch := Watch.new()
+
+## Guarda os erros que o motor registra. Um erro repetido a cada quadro nao aparece na tela, mas e' bug.
+class Watch extends Logger:
+	var _errors: Array[String] = []
+	var _lock := Mutex.new()
+
+	func _log_error(function: String, file: String, line: int, code: String, rationale: String, _editor: bool, type: int, _traces: Array[ScriptBacktrace]) -> void:
+		if type == ERROR_TYPE_WARNING: return
+		_lock.lock()
+		_errors.append("%s em %s (%s:%d)" % [rationale if rationale != "" else code, function, file, line])
+		_lock.unlock()
+
+	func take() -> Array[String]:
+		_lock.lock()
+		var e := _errors.duplicate()
+		_errors.clear()
+		_lock.unlock()
+		return e
 
 func _initialize() -> void:
 	_run()
@@ -71,6 +90,7 @@ func reset(pos := Vector3(0, 0, 4), yaw := 0.0) -> void:
 	await ticks(6)
 
 func _run() -> void:
+	OS.add_logger(_watch)
 	await process_frame
 	var settings: Node = root.get_node("Settings")
 	settings._values["game/hitstop"] = false       # tempo previsivel nos testes
@@ -86,10 +106,12 @@ func _run() -> void:
 	var only := ""
 	for a in OS.get_cmdline_user_args():
 		if a.begins_with("--so="): only = a.substr(5)
-	for t: String in ["movimento", "pulo", "parede", "esquiva", "combo", "mira", "armas", "pistolas", "habilidades", "bonecos", "estados", "opcoes", "gamepad", "som", "resolucao", "treino"]:
+	for t: String in ["movimento", "pes", "pulo", "parede", "esquiva", "combo", "rastro", "mira", "armas", "pistolas", "habilidades", "bonecos", "estados", "opcoes", "gamepad", "som", "musica", "resolucao", "treino"]:
 		if only != "" and only != t: continue
 		print("[", t, "]")
 		await call("test_" + t)
+		var errors := _watch.take()
+		ok(errors.is_empty(), "nenhum erro do motor", "" if errors.is_empty() else "%d, o primeiro: %s" % [errors.size(), errors[0]])
 	print("%d verificacoes, %d falhas" % [checks, failures])
 	root.get_node("Sfx").shutdown()
 	await secs(0.2)
@@ -119,6 +141,14 @@ func test_movimento() -> void:
 	await secs(0.5)
 	ok(p.velocity.x < -5.0, "movimento relativo a camera", p.velocity)
 	release(&"move_forward")
+
+## Parado depois de pisar num declive: a normal dos pes volta ao chao e para ali, sem erro a cada quadro.
+func test_pes() -> void:
+	await reset()
+	var rig: Node = p.visual.rig
+	rig._foot_n = [Vector3(0.3, 1, 0).normalized(), Vector3(0, 1, -0.2).normalized()]
+	await secs(4.0)
+	ok(rig.foot_weight > 0.9 and (rig._foot_n[0] as Vector3).is_equal_approx(Vector3.UP) and (rig._foot_n[1] as Vector3).is_equal_approx(Vector3.UP), "pes voltam a ficar planos", rig._foot_n)
 
 func test_pulo() -> void:
 	await reset()
@@ -173,6 +203,44 @@ func test_parede() -> void:
 		await ticks(2)
 		ok(p.velocity.x < -8.0 and p.velocity.y > 9.0, "salto de parede", p.velocity)
 	await secs(1.5)
+	# chegar no meio do mortal do pulo duplo nao pode deixar o corpo de cabeca para baixo
+	for c: Array in [["pulo simples", 18.0, 0], ["mortal no comeco", 16.2, 10], ["mortal no meio", 15.2, 14], ["mortal no fim", 14.2, 18]]:
+		await reset(Vector3(c[1], 0, 2), -PI * 0.5)
+		hold(&"move_forward")
+		await tap(&"jump")
+		if c[2] > 0:
+			await ticks(c[2])
+			await tap(&"jump")
+		await latch_upright("na parede em pe': %s" % c[0])
+		await secs(0.4)
+	# salta da parede e agarra de novo, ainda girando
+	await reset(Vector3(18.0, 0, 2), -PI * 0.5)
+	hold(&"move_forward")
+	await tap(&"jump")
+	for i in 60:
+		if p.state == 4: break
+		await physics_frame
+	await tap(&"jump")
+	p._latch_lock = 0.0
+	p.velocity = Vector3(6.0, 4.0, 0.0)
+	await ticks(6)
+	await latch_upright("na parede em pe': agarrar logo depois do salto")
+	release(&"move_forward")
+	await secs(1.2)
+
+## Espera agarrar e confere, 0.25 s depois, se o tronco aponta para cima e a cabeca esta' acima dos pes.
+func latch_upright(what: String) -> void:
+	for i in 90:
+		if p.state == 4: break
+		await physics_frame
+	var got: bool = p.state == 4
+	await secs(0.25)
+	var hip: Vector3 = p.visual.bone_position(&"pelvis")
+	var neck: Vector3 = p.visual.bone_position(&"neck_01")
+	var foot: Vector3 = p.visual.bone_position(&"foot_l")
+	var up := (neck - hip).normalized().y
+	ok(got and up > 0.85 and neck.y - foot.y > 0.6, what, "agarrou %s, tronco %.2f" % [got, up])
+	release(&"move_forward")
 
 func test_esquiva() -> void:
 	await reset(Vector3(0, 0, 14))
@@ -220,6 +288,43 @@ func test_combo() -> void:
 	await secs(1.0)
 
 ## Ajuda de mira: entre dois alvos na frente escolhe o melhor; sem alvo, golpeia para onde a camera olha.
+## Faz o golpe andando de lado e entrega a `each` cada amostra nova do rastro, no fim do quadro.
+func _each_sample(action: StringName, each: Callable) -> void:
+	var trail: Node = c._trail
+	var was := {"drawn": false}
+	var look := func() -> void:
+		var before: bool = was.drawn
+		was.drawn = p.visual.hand_sword.is_visible_in_tree()
+		# no quadro em que a espada surge o motor ainda nao a interpola
+		if before and not trail._pts.is_empty() and trail._pts[-1].t >= trail._clock: each.call(trail._pts[-1])
+	await reset()
+	hold(&"move_right")
+	await tap(action)
+	# adiado de dentro de um tween, roda depois que o motor posicionou tudo o que vai ser desenhado
+	var frames := create_tween()
+	frames.tween_method(func(_v: float) -> void: look.call_deferred(), 0.0, 1.0, 1.0)
+	await frames.finished
+	release(&"move_right")
+
+## O rastro sai da ponta da lamina que esta' na tela, com o corpo em movimento; o Ciclone varre a volta inteira.
+func test_rastro() -> void:
+	var sword: MeshInstance3D = p.visual.hand_sword
+	for id: StringName in [&"sword_1m", &"sword_heavy", &"sword_2m"]:
+		p.equip(id)
+		var tip := Vector3(0, sword.mesh.get_aabb().end.y, 0)
+		var seen := {"frames": 0, "worst": 0.0}
+		await _each_sample(&"attack", func(s: Object) -> void:
+			seen.frames += 1
+			seen.worst = maxf(seen.worst, (s.tip as Vector3).distance_to(sword.get_global_transform_interpolated() * tip)))
+		ok(seen.frames > 1 and seen.worst < 0.01, "rastro colado na lamina: %s" % id, "%.4f m em %d quadros" % [seen.worst, seen.frames])
+		var turn := {"swept": 0.0, "back": 0.0, "last": Vector3.ZERO}
+		await _each_sample(&"skill_2", func(s: Object) -> void:
+			var o: Vector3 = s.tip - s.c
+			var key := "back" if (turn.last as Vector3).cross(o).y > 0.0 else "swept"
+			turn[key] += rad_to_deg((turn.last as Vector3).angle_to(o))
+			turn.last = o)
+		ok(turn.swept > 320.0 and turn.back < 10.0, "Ciclone da' a volta num sentido so': %s" % id, "%.0f graus, %.0f de volta" % [turn.swept, turn.back])
+
 func test_mira() -> void:
 	var set: Node = root.get_node("Settings")
 	p.equip(&"sword_heavy")
@@ -536,6 +641,107 @@ func test_som() -> void:
 	for k: StringName in sfx.BANK:
 		if sfx._streams[k].size() != int(sfx.BANK[k][0]): ok(false, "faltam variacoes de %s" % k, sfx._streams[k].size())
 	ok(true, "todas as variacoes existem", "%d sons" % sfx.BANK.size())
+
+## Simula o combate para o regente da musica. plano: [[ate' o segundo, intensidade pedida], ...]. Devolve [tempo, nivel] de cada troca.
+func _conduct(k: Conductor, plan: Array, step := 1.0 / 60.0) -> Dictionary:
+	var out := {"trocas": [], "impactos": [], "soma": 0.0, "agora": 0.0}
+	var t := 0.0
+	var catch := func(l: int) -> void: out.impactos.append([out.agora, l])
+	k.surged.connect(catch)
+	for part: Array in plan:
+		while t < float(part[0]):
+			var before := k.level
+			out.agora = t
+			k.advance(t, part[1], step)
+			if k.level != before: out.trocas.append([t, k.level])
+			var sum := 0.0
+			for g in k.gains: sum += g
+			out.soma = maxf(out.soma, absf(sum - 1.0))
+			t += step
+	k.surged.disconnect(catch)
+	return out
+
+func test_musica() -> void:
+	var sfx: Node = root.get_node("Sfx")
+	var game: Node = root.get_node("Game")
+	var off := func(t: float, unit: float) -> float: return absf(t - roundf(t / unit) * unit)
+	# --- os arranjos
+	var length: float = sfx._score.get_sync_stream(0).get_length()
+	near(length, 64 * Conductor.BAR, 0.0001, "o tema tem 64 compassos exatos")
+	var same := true
+	for i in Conductor.LEVELS: same = same and is_equal_approx(sfx._score.get_sync_stream(i).get_length(), length) and sfx._score.get_sync_stream(i).loop
+	ok(same, "os oito arranjos tem a mesma duracao e repetem")
+	# --- subida: vai direto ao nivel pedido e termina em cima da batida
+	var k := Conductor.new()
+	ok(k.level == 0 and k.volume(0) == 0.0 and k.volume(7) <= -80.0, "comeca pelo arranjo lento")
+	var s := _conduct(k, [[1.13, 0], [2.0, 4]])
+	ok(k.level == 4 and s.impactos.size() == 1, "sobe direto para a intensidade do combo", s)
+	ok(off.call(s.impactos[0][0], Conductor.BEAT) < 0.02, "o impacto cai na batida", s.impactos)
+	ok(k.volume(4) == 0.0 and k.volume(0) <= -80.0, "so' o arranjo novo fica soando")
+	ok(s.soma < 0.001, "nenhum buraco no volume durante a troca", s.soma)
+	# --- estilo oscilando na fronteira nao faz a musica gaguejar
+	var plan := []
+	for i in 40: plan.append([2.0 + 0.35 * (i + 1), 3 if i % 2 == 0 else 4])
+	s = _conduct(k, plan.map(func(a: Array) -> Array: return [float(a[0]) - 2.0, a[1]]))
+	ok(k.level == 4 and s.trocas.is_empty(), "oscilar na fronteira nao troca de arranjo", s.trocas)
+	# --- descida: um degrau por compasso
+	k = Conductor.new()
+	s = _conduct(k, [[1.0, 0], [6.0, 7], [30.0, 0]])
+	var steps: Array = s.trocas.slice(1)
+	ok(steps.map(func(a: Array) -> int: return a[1]) == [6, 5, 4, 3, 2, 1, 0], "esfria um nivel por vez", steps)
+	var aligned := true
+	for a: Array in steps: aligned = aligned and off.call(a[0], Conductor.BAR) < 0.02
+	ok(aligned, "cada descida comeca no compasso", steps)
+	ok(steps[0][0] - 6.0 >= Conductor.PATIENCE and steps[-1][0] - 6.0 < 15.0, "espera o combo esfriar e volta ao lento em menos de 15 s", [steps[0][0], steps[-1][0]])
+	ok(s.soma < 0.001, "a descida inteira nao abre buraco no volume", s.soma)
+	ok(s.impactos.size() == 1, "descer nao toca impacto")
+	# --- um combo novo no meio da descida
+	k = Conductor.new()
+	s = _conduct(k, [[1.0, 0], [6.0, 5], [10.3, 0], [11.5, 6]])
+	ok(k.level == 6 and k.volume(6) == 0.0 and s.soma < 0.001, "retomar o combo interrompe a descida", s.trocas)
+	# --- maquina lenta: 12 quadros por segundo
+	k = Conductor.new()
+	s = _conduct(k, [[1.0, 0], [4.0, 3], [12.0, 0]], 1.0 / 12.0)
+	ok(k.level == 0 and s.impactos.size() == 1 and off.call(s.impactos[0][0], Conductor.BEAT) < 0.05, "a troca resiste a quadros lentos", s)
+	# --- recomecar o treino
+	k = Conductor.new()
+	_conduct(k, [[3.0, 7]])
+	k.relax()
+	s = _conduct(k, [[3.0, 0]])
+	ok(s.trocas.size() == 1 and k.level == 0, "recomecar volta direto ao lento", s.trocas)
+	# --- a classificacao e os golpes seguidos mandam na musica
+	game.reset_run()
+	ok(game.intensity() == 0, "sem combate, intensidade zero")
+	game.style = 3.4
+	ok(game.intensity() == 3, "classificacao B pede o nivel 3", game.intensity())
+	c.combo_hits = 50
+	ok(game.intensity() == 5, "50 golpes seguidos garantem o nivel 5", game.intensity())
+	c.combo_hits = 400
+	ok(game.intensity() == 7, "o nivel maximo e' 7", game.intensity())
+	# --- tocando de verdade
+	c.combo_timer = 3.0
+	game.style = 4.5
+	game._style_hold = 9.0
+	c.combo_hits = 12
+	sfx._conductor.reset()
+	var rose := 0.0
+	for i in 90:
+		await physics_frame
+		rose = maxf(rose, sfx.pulse())
+	ok(sfx.intensity() == 4, "no jogo, o estilo A leva a musica ao nivel 4", sfx.intensity())
+	ok(sfx._score.get_sync_stream_volume(4) == 0.0 and sfx._score.get_sync_stream_volume(0) <= -80.0, "o volume chega aos arranjos")
+	ok(rose > 0.3, "a rosacea pulsa com a batida", rose)
+	main.restart()
+	ok(c.combo_hits == 0 and game.style == 0.0, "recomecar zera o combo")
+	await secs(0.6)
+	ok(sfx.intensity() == 0, "recomecar acalma a musica", sfx.intensity())
+	main.show_menu()
+	await ticks(2)
+	ok(sfx.intensity() == 0 and sfx.pulse() == 0.0 and sfx._music[sfx._music_i].stream is AudioStreamOggVorbis, "o menu tem a propria musica")
+	main.start_game(true)
+	await ticks(4)
+	ok(sfx._music[sfx._music_i].stream == sfx._score and sfx._music[sfx._music_i].playing, "o treino comeca com a musica do combo")
+	await secs(0.2)
 
 ## Joga as 12 licoes do treino, so' com comandos de jogador.
 func test_treino() -> void:

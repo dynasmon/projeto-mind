@@ -10,7 +10,7 @@ enum State { LOADING, MENU, PLAYING, PAUSED, INVENTORY }
 
 const RANKS := ["", "D", "C", "B", "A", "S", "SS", "SSS"]
 const RANK_WORDS := ["", "Desperto", "Cortante", "Brutal", "Avassalador", "Sanguinário", "Sublime", "Supremo"]
-const RANK_COLORS := [Color("8a93a8"), Color("9fb0cc"), Color("8fd3ff"), Color("7dffc0"), Color("ffd27a"), Color("ff9a5a"), Color("ff5a6f"), Color("ff3df0")]
+const RANK_COLORS := [Color("8f8578"), Color("c9bda6"), Color("7fa8ff"), Color("5fd693"), Color("ffc25a"), Color("ff8440"), Color("ff3f55"), Color("e05cff")]
 const STOP_SCALE := 0.04                     ## tempo quase parado durante o impacto
 const STOP_MAX := 0.15
 
@@ -109,6 +109,14 @@ func add_hit(info: Dictionary) -> void:
 	match info.kind:
 		&"gun": complete(&"shoot")
 
+## Intensidade do combate de 0 a 7, que rege a musica: a classificacao na tela ou a sequencia de golpes, a maior das duas.
+const HITS_FOR := [0, 6, 14, 24, 36, 50, 70, 95]
+func intensity() -> int:
+	var hits: int = main.player.combat.combo_hits if main and main.player else 0
+	var by_hits := 0
+	while by_hits < 7 and hits >= HITS_FOR[by_hits + 1]: by_hits += 1
+	return maxi(int(style), by_hits)
+
 func complete(id: StringName) -> void:
 	if done.has(id) or state != State.PLAYING: return
 	done[id] = true
@@ -120,7 +128,9 @@ func reset_run() -> void:
 	kills = 0
 	damage_total = 0
 	play_time = 0.0
-	if main and main.player: main.player.combat.best_combo = 0
+	if main and main.player:
+		main.player.combat.clear_combo()
+		main.player.combat.best_combo = 0
 	done.clear()
 	_recent.clear()
 	style_changed.emit(0, 0.0)

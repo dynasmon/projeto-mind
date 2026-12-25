@@ -26,8 +26,9 @@ func _ready() -> void:
 	theme = UiKit.theme()
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	_spin = wrapf(camera.showcase_yaw() - player.yaw, -PI, PI)      # de frente para a camera
-	var g := UiKit.gradient(Color(0.01, 0.012, 0.022, 0.0), Color(0.01, 0.012, 0.022, 0.94))
-	g.anchor_left = 0.36
+	var g := UiKit.gradient(Color(0.018, 0.009, 0.013, 0.0), Color(0.018, 0.009, 0.013, 0.95))
+	((g.texture as GradientTexture2D).gradient as Gradient).add_point(0.24, Color(0.018, 0.009, 0.013, 0.84))
+	g.anchor_left = 0.38
 	g.anchor_right = 1.0
 	g.anchor_bottom = 1.0
 	add_child(g)
@@ -35,15 +36,15 @@ func _ready() -> void:
 	m.anchor_left = 0.52
 	m.anchor_right = 1.0
 	m.anchor_bottom = 1.0
-	m.add_theme_constant_override("margin_top", 84)
-	m.add_theme_constant_override("margin_bottom", 48)
-	m.add_theme_constant_override("margin_right", 110)
+	m.add_theme_constant_override("margin_top", 40)
+	m.add_theme_constant_override("margin_bottom", 30)
+	m.add_theme_constant_override("margin_right", 100)
 	add_child(m)
-	var v := UiKit.vbox(14)
+	var v := UiKit.vbox(10)
 	m.add_child(v)
-	v.add_child(UiKit.label("Inventário", 50, UiKit.IVORY, "title700"))
-	v.add_child(UiKit.Rule.new())
-	_tabs = UiKit.Tabs.new(["ARSENAL", "APARÊNCIA"])
+	v.add_child(UiKit.label("Inventário", 84, UiKit.IVORY, "logo"))
+	v.add_child(UiKit.Rule.new(36))
+	_tabs = UiKit.Tabs.new(["Arsenal", "Aparência"])
 	_tabs.changed.connect(_show)
 	v.add_child(_tabs)
 	var stack := Control.new()
@@ -58,11 +59,13 @@ func _ready() -> void:
 	var back := UiKit.Item.new("Voltar", false)
 	back.pressed.connect(closed.emit)
 	foot.add_child(back)
-	var tip := UiKit.label("Arraste para girar", 22, Color(UiKit.MUTED, 0.8))
+	var tip := UiKit.label("Arraste para girar", 25, Color(UiKit.GOLD, 0.85), "title500")
 	tip.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
 	tip.grow_vertical = Control.GROW_DIRECTION_BEGIN
 	tip.offset_left = 110
 	tip.offset_bottom = -52
+	tip.add_theme_constant_override("outline_size", 8)
+	tip.add_theme_color_override("font_outline_color", Color(0, 0, 0, 0.6))
 	add_child(tip)
 	UiKit.fade_in(self, 0.22, 0.08)
 	_show(0)
@@ -94,7 +97,7 @@ func _arsenal() -> Control:
 	_cards.append(p)
 	v.add_child(p)
 	v.add_child(UiKit.space(4))
-	_name = UiKit.label("", 32, UiKit.IVORY, "title700")
+	_name = UiKit.label("", 38, UiKit.IVORY, "title700")
 	v.add_child(_name)
 	_desc = UiKit.label("", 25, UiKit.TEXT)
 	_desc.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -167,11 +170,12 @@ class Card extends Button:
 	var selected := false
 	var title := ""
 	var k := 0.0
+	var _box: UiKit.Frame
 	func _init(t: String, s: String, path: String) -> void:
 		title = t
 		sub = s
 		if ResourceLoader.exists(path): tex = load(path)
-		custom_minimum_size = Vector2(620, 92)
+		custom_minimum_size = Vector2(620, 100)
 		flat = true
 		for st: String in ["normal", "hover", "pressed", "focus", "hover_pressed"]: add_theme_stylebox_override(st, StyleBoxEmpty.new())
 		UiKit.hover_focus(self)
@@ -186,22 +190,27 @@ class Card extends Button:
 			queue_redraw()
 	func _draw() -> void:
 		var r := Rect2(Vector2.ZERO, size)
-		draw_rect(r, Color(1, 1, 1, 0.035 + 0.04 * k))
-		if selected: draw_polygon(PackedVector2Array([r.position, Vector2(r.end.x, 0), r.end, Vector2(0, r.end.y)]), PackedColorArray([Color(UiKit.CRIMSON, 0.30), Color(UiKit.CRIMSON, 0.02), Color(UiKit.CRIMSON, 0.02), Color(UiKit.CRIMSON, 0.30)]))
-		draw_rect(r, Color(UiKit.CRIMSON_HOT, 0.9) if k > 0.5 else (Color(UiKit.CRIMSON, 0.7) if selected else UiKit.LINE), false, 1.0 + k)
+		if _box == null: _box = UiKit.card_box()
+		_box.fill = Color(0.045, 0.030, 0.036, 0.88).lerp(Color(0.10, 0.045, 0.055, 0.92), k)
+		_box.fill_low = Color(UiKit.CRIMSON.darkened(0.45), 0.85) if selected else _box.fill
+		_box.tint = Color(0.78, 0.76, 0.78).lerp(Color(1.35, 1.2, 1.05), k)
+		draw_style_box(_box, r)
+		if k > 0.01: draw_texture_rect(UiKit.art("dagger"), Rect2(-78.0 + 12.0 * k, size.y * 0.5 - 17.5, 80, 35), false, Color(1, 1, 1, k))
 		if tex:
-			var h := size.y - 14.0
+			var h := size.y - 26.0
 			var w := h * tex.get_width() / tex.get_height()
-			draw_texture_rect(tex, Rect2(size.x - w - 18, 7, w, h), false)
-		draw_string(UiKit.font("title700"), Vector2(24, 44), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 27, UiKit.IVORY)
-		draw_string(UiKit.font("body"), Vector2(24, 73), ("Equipada  ·  " if selected else "") + sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 22, UiKit.CRIMSON_HOT if selected else UiKit.MUTED)
+			draw_texture_rect(tex, Rect2(size.x - w - 26, 13, w, h), false)
+		draw_texture_rect(UiKit.art("gem_on" if selected else "gem_off"), Rect2(12, size.y * 0.5 - 20, 40, 40), false)
+		draw_string(UiKit.font("title700"), Vector2(62, 47), title, HORIZONTAL_ALIGNMENT_LEFT, -1, 33, UiKit.IVORY)
+		draw_string(UiKit.font("body"), Vector2(62, 76), ("Equipada  ·  " if selected else "") + sub, HORIZONTAL_ALIGNMENT_LEFT, -1, 24, UiKit.GOLD if selected else UiKit.MUTED)
 
 class Stats extends Control:
 	var names: Array = []
 	var vals: Array = []
 	var refs: Array = []
 	var cur: Array[float] = [0, 0, 0, 0]
-	func _init() -> void: custom_minimum_size = Vector2(620, 132)
+	static var _rail: UiKit.Frame
+	func _init() -> void: custom_minimum_size = Vector2(620, 140)
 	func show_values(n: Array, v: Array, r: Array) -> void:
 		names = n
 		vals = v
@@ -211,13 +220,19 @@ class Stats extends Control:
 		queue_redraw()
 	func _draw() -> void:
 		for i in names.size():
-			var y := 16.0 + i * 32.0
-			draw_string(UiKit.font("body"), Vector2(0, y + 8), names[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 24, UiKit.MUTED)
+			var y := 16.0 + i * 34.0
+			draw_string(UiKit.font("body"), Vector2(0, y + 8), names[i], HORIZONTAL_ALIGNMENT_LEFT, -1, 26, UiKit.TEXT)
 			var x := 150.0
-			var w := size.x - x - 4.0
-			draw_rect(Rect2(x, y - 3, w, 7), Color(1, 1, 1, 0.08))
+			var w := size.x - x - 22.0
+			if _rail == null:
+				_rail = UiKit.Frame.new("bar", 34.0, 0.0, 0.0)
+				_rail.scale = 0.66
+				_rail.fill = Color(0, 0, 0, 0)
+				_rail.fill_low = _rail.fill
+			draw_rect(Rect2(x, y - 4, w, 8), Color(0.02, 0.012, 0.016, 0.85))
 			var v := clampf(cur[i], 0.0, 1.0)
 			var ref := clampf(refs[i], 0.0, 1.0)
-			draw_rect(Rect2(x, y - 3, w * v, 7), UiKit.IVORY)
-			if v > ref + 0.01: draw_rect(Rect2(x + w * ref, y - 3, w * (v - ref), 7), Color("7dffc0"))
-			elif v < ref - 0.01: draw_rect(Rect2(x + w * v, y - 3, w * (ref - v), 7), Color(UiKit.CRIMSON, 0.8))
+			draw_rect(Rect2(x, y - 3, w * v, 6), UiKit.IVORY)
+			if v > ref + 0.01: draw_rect(Rect2(x + w * ref, y - 3, w * (v - ref), 6), UiKit.MOSS)
+			elif v < ref - 0.01: draw_rect(Rect2(x + w * v, y - 3, w * (ref - v), 6), UiKit.CRIMSON)
+			draw_style_box(_rail, Rect2(x - 16, y - 9.9, w + 32, 19.8))

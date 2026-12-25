@@ -33,11 +33,11 @@ func _ready() -> void:
 	overlay = WorldOverlay.new(self)
 	add_child(overlay)
 	add_child(Crosshair.new(self))
-	var bar := UiKit.hbox(16)
+	var bar := UiKit.hbox(8)
 	bar.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM)
 	bar.grow_horizontal = Control.GROW_DIRECTION_BOTH
 	bar.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	bar.offset_bottom = -40
+	bar.offset_bottom = -22
 	add_child(bar)
 	for s: Array in [[&"s1", &"skill_1", "s1"], [&"s2", &"skill_2", "s2"], [&"s3", &"skill_3", "s3"], [&"sq", &"skill_q", "sq"], [&"dash", &"dash", "dash"]]:
 		var slot := SkillSlot.new(self, s[0], s[1], s[2])
@@ -57,7 +57,7 @@ func _on_hit(i: Dictionary) -> void:
 	overlay.add_number(i)
 	if i.kind in [&"heavy", &"starter"]:
 		_hit = 1.0
-		_fx_mat.set_shader_parameter("hit_color", Color("7acbff") if i.kind == &"starter" else Color("ff4058"))
+		_fx_mat.set_shader_parameter("hit_color", Color("7aa2ff") if i.kind == &"starter" else Color("ff2f42"))
 
 func _process(delta: float) -> void:
 	_hit = maxf(0.0, _hit - delta * 4.5)
@@ -88,24 +88,33 @@ class Crosshair extends Control:
 		kill = maxf(0.0, kill - d * 3.0)
 		gap = lerpf(gap, 4.5 if hud.player.combat.aiming() else 7.0, 1.0 - exp(-14.0 * d))
 		queue_redraw()
+	## Lamina fina: larga perto do meio, em ponta nas duas extremidades.
+	func _blade(d: Vector2, from: float, to: float, w: float) -> PackedVector2Array:
+		var n := d.orthogonal() * w
+		return PackedVector2Array([d * from, d * lerpf(from, to, 0.32) + n, d * to, d * lerpf(from, to, 0.32) - n])
 	func _draw() -> void:
 		var aim := hud.player.combat.aiming()
-		var c := Color(0.93, 0.95, 1.0, 0.95 if aim else 0.62).lerp(Color("ff5e6c"), hit)
+		var c := Color(UiKit.IVORY, 0.96 if aim else 0.70).lerp(UiKit.CRIMSON_HOT, hit)
 		for s in 2:
-			var col := Color(0, 0, 0, 0.45) if s == 0 else c
-			var w := 4.0 if s == 0 else 2.0
-			for d: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]: draw_line(d * gap, d * (gap + 8.0), col, w)
-			draw_circle(Vector2.ZERO, 2.4 if s == 0 else 1.4, col)
+			var col := Color(0, 0, 0, 0.5) if s == 0 else c
+			var e := 1.4 if s == 0 else 0.0
+			for d: Vector2 in [Vector2.UP, Vector2.DOWN, Vector2.LEFT, Vector2.RIGHT]: draw_colored_polygon(_blade(d, gap - e, gap + (15.0 if d == Vector2.DOWN else 11.0) + e, 1.9 + e), col)
+			draw_colored_polygon(UiKit.lozenge(Vector2.ZERO, 1.9 + e, 2.6 + e), col)
 		var m := maxf(hit, kill)
 		if m > 0.0:
-			var r := lerpf(11.0, 19.0, 1.0 - m) + 5.0 * kill
-			var mc := Color(Color("ff5e6c") if kill > 0.0 else Color.WHITE, m)
-			for d: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]: draw_line(d * r * 0.62, d * r, mc, 2.5, true)
+			var r := lerpf(12.0, 21.0, 1.0 - m) + 5.0 * kill
+			var mc := Color(UiKit.CRIMSON_HOT if kill > 0.0 else Color("fff6e4"), m)
+			for d: Vector2 in [Vector2(1, 1), Vector2(-1, 1), Vector2(1, -1), Vector2(-1, -1)]: draw_colored_polygon(_blade(d.normalized(), r * 0.8, r * 1.55, 2.4), mc)
 
 # =====================================================================================
+## Janela ogival: o vidro se enche de sangue enquanto a habilidade recarrega.
 class SkillSlot extends Control:
-	const H := 39.0
-	const CH := 13.0
+	const HALF := 36.0                         ## meia largura do vidro
+	const SILL := 48.0                         ## da origem do desenho ate' o peitoril
+	const TOP := 14.0                          ## onde o arco comeca, acima da origem
+	const MID := 108.0                         ## origem do desenho dentro do controle
+	const RADIUS := 0.92 * HALF * 2.0
+	static var _shape := PackedVector2Array()
 	var hud: Hud
 	var id: StringName
 	var action: StringName
@@ -118,8 +127,30 @@ class SkillSlot extends Control:
 		id = i
 		action = a
 		tex = UiKit.icon(ic)
-		custom_minimum_size = Vector2(H * 2.0, H * 2.0 + 30.0)
+		custom_minimum_size = Vector2(104, 194)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		if _shape.is_empty(): _shape = lancet()
+	## Arco ogival em volta da origem: base embaixo, ponta no alto.
+	static func lancet() -> PackedVector2Array:
+		var h := HALF
+		var top := TOP
+		var radius := RADIUS
+		var c := radius - h
+		var th := acos(c / radius)
+		var o := PackedVector2Array([Vector2(h, SILL)])
+		for i in 13: o.append(Vector2(-c + radius * cos(th * i / 12.0), -top - radius * sin(th * i / 12.0)))
+		for i in 12: o.append(Vector2(c - radius * cos(th * (11 - i) / 12.0), -top - radius * sin(th * (11 - i) / 12.0)))
+		o.append(Vector2(-h, SILL))
+		return o
+	## Parte da janela abaixo da linha y.
+	static func below(p: PackedVector2Array, y: float) -> PackedVector2Array:
+		var o := PackedVector2Array()
+		for i in p.size():
+			var a := p[i]
+			var b := p[(i + 1) % p.size()]
+			if a.y >= y: o.append(a)
+			if (a.y >= y) != (b.y >= y): o.append(a.lerp(b, (y - a.y) / (b.y - a.y)))
+		return o
 	func deny() -> void: denied = 1.0
 	func remaining() -> float:
 		return hud.player.dash_cooldown if id == &"dash" else float(hud.player.combat.cooldowns[id])
@@ -131,66 +162,78 @@ class SkillSlot extends Control:
 			flash = 1.0
 			Sfx.play(&"ready")
 		was = r
-		flash = maxf(0.0, flash - d * 2.6)
+		flash = maxf(0.0, flash - d * 2.2)
 		denied = maxf(0.0, denied - d * 4.0)
 		queue_redraw()
-	func _octagon(h: float) -> PackedVector2Array:
-		var c := CH * h / H
-		return PackedVector2Array([Vector2(-h + c, -h), Vector2(h - c, -h), Vector2(h, -h + c), Vector2(h, h - c), Vector2(h - c, h), Vector2(-h + c, h), Vector2(-h, h - c), Vector2(-h, -h + c)])
-	func _edge(a: float) -> Vector2:
-		var d := Vector2(sin(a), -cos(a))
-		var t := minf(H / maxf(absf(d.x), 1e-4), H / maxf(absf(d.y), 1e-4))
-		return d * minf(t, (2.0 * H - CH) / maxf(absf(d.x) + absf(d.y), 1e-4))
+	func _glass(p: PackedVector2Array, up: Color, low: Color) -> void:
+		if p.size() < 3: return
+		var c := PackedColorArray()
+		for v in p: c.append(up.lerp(low, clampf((v.y + 82.0) / 130.0, 0.0, 1.0)))
+		draw_polygon(p, c)
 	func _draw() -> void:
-		var shake := sin(denied * 30.0) * 4.0 * denied
-		draw_set_transform(Vector2(H + shake, H))
+		var o := Vector2(52.0 + sin(denied * 30.0) * 4.0 * denied, MID)
+		draw_set_transform(o)
 		var off: bool = id == &"s3" and not hud.player.pistols_equipped
 		var r := remaining()
 		var hot: bool = id == &"dash" and hud.player.dash_window > 0.0
-		draw_colored_polygon(_octagon(H), Color(0.035, 0.04, 0.066, 0.80))
 		var ready := r <= 0.0 and not off
-		var ic := UiKit.IVORY if ready else Color(UiKit.MUTED, 0.30 if off else 0.55)
-		if hot: ic = UiKit.MOON
-		draw_texture_rect(tex, Rect2(-25, -25, 50, 50), false, ic)
-		if r > 0.0:
-			var f := clampf(r / total(), 0.0, 1.0)
-			var pts := PackedVector2Array([Vector2.ZERO])
-			var n := maxi(3, int(40.0 * f))
-			for i in n + 1: pts.append(_edge(TAU * (1.0 - f) + TAU * f * i / n))
-			if f > 0.004: draw_colored_polygon(pts, Color(0.01, 0.012, 0.022, 0.72))
-			if id != &"dash": draw_string(UiKit.font("bold"), Vector2(-H, 11), ("%.1f" % r) if r < 10.0 else str(int(r)), HORIZONTAL_ALIGNMENT_CENTER, H * 2.0, 32, UiKit.IVORY)
-		var b := _octagon(H)
-		b.append(b[0])
-		var bc := Color(UiKit.CRIMSON, 0.85) if ready else Color(0.75, 0.8, 0.94, 0.22)
-		if hot: bc = UiKit.MOON
-		if denied > 0.0: bc = bc.lerp(UiKit.CRIMSON_HOT, denied)
-		draw_polyline(b, bc, 1.6, true)
-		if flash > 0.0:
-			var g := _octagon(H + 14.0 * (1.0 - flash))
-			g.append(g[0])
-			draw_polyline(g, Color(UiKit.CRIMSON_HOT, flash), 2.5, true)
-			draw_colored_polygon(_octagon(H), Color(1, 1, 1, 0.28 * flash))
+		_glass(_shape, Color(0.030, 0.020, 0.026, 0.90), Color(0.060, 0.022, 0.032, 0.90))
+		var full := 0.0 if off else 1.0 - clampf(r / total(), 0.0, 1.0)
+		var blood := UiKit.MOON.darkened(0.35) if hot else UiKit.CRIMSON
+		if full > 0.0:
+			var y := lerpf(SILL, -80.0, full)
+			_glass(below(_shape, y), Color(blood, 0.16 if ready else 0.42), Color(blood, 0.78 if ready else 0.62))
+			if not ready and y > -70.0:
+				var w := HALF if y > -TOP else sqrt(maxf(0.0, RADIUS * RADIUS - pow(-TOP - y, 2.0))) - (RADIUS - HALF)
+				draw_line(Vector2(-w, y), Vector2(w, y), Color(UiKit.CRIMSON_HOT, 0.9), 1.6)
+		var ic := UiKit.IVORY if ready else Color(UiKit.MUTED, 0.30 if off else 0.50)
+		if hot: ic = UiKit.MOON.lightened(0.3)
+		draw_texture_rect(tex, Rect2(-27, -39, 54, 54), false, ic)
+		if flash > 0.0: _glass(_shape, Color(1.0, 0.85, 0.75, 0.35 * flash), Color(1.0, 0.45, 0.40, 0.60 * flash))
+		if r > 0.0 and id != &"dash":
+			var t := ("%.1f" % r) if r < 10.0 else str(int(r))
+			draw_string_outline(UiKit.font("impact"), Vector2(-HALF, 1), t, HORIZONTAL_ALIGNMENT_CENTER, HALF * 2.0, 36, 7, Color(0, 0, 0, 0.6))
+			draw_string(UiKit.font("impact"), Vector2(-HALF, 1), t, HORIZONTAL_ALIGNMENT_CENTER, HALF * 2.0, 36, UiKit.IVORY)
+		var iron := Color.WHITE if ready else Color(0.72, 0.70, 0.72, 0.62 if off else 1.0)
+		if hot: iron = Color(0.85, 0.95, 1.25)
+		if denied > 0.0: iron = iron.lerp(Color(1.6, 0.45, 0.45), denied)
+		draw_texture_rect(UiKit.art("slot"), Rect2(-52, -MID, 104, 172), false, iron)
 		var key := Settings.key_label(action)
-		if UiKit.MOUSE.has(key): UiKit.draw_mouse(self, Vector2(0, H + 18), 24, key, UiKit.TEXT if ready else UiKit.MUTED)
-		else: draw_string(UiKit.font("bold"), Vector2(-H, H + 24), key, HORIZONTAL_ALIGNMENT_CENTER, H * 2.0, 21, UiKit.TEXT if ready else UiKit.MUTED)
+		var w := UiKit.key_width(key, 19, 28.0)
+		UiKit.draw_key(self, Rect2(-w * 0.5, SILL + 10.0, w, 27), key, 19, 1.0 if ready else 0.75)
 
 # =====================================================================================
+## Rosacea do estilo: cada petala acesa e' um doze avos da classificacao. Embaixo, o contador de HITS.
 class StylePanel extends Control:
+	const C := Vector2(160, 142)
+	## O som de cada classificacao sobe sem sair do tom da musica: acordes de sol, do e fa menor.
+	const TUNE := [1.0, 0.7492, 0.7492, 1.0, 1.0, 1.3348, 1.4983, 1.4983]
 	var hud: Hud
 	var punch := 0.0
 	var rank_punch := 0.0
 	var alpha := 0.0
 	var shown_hits := 0
 	var last_rank := 0
+	var _rose: UiKit.Rosace
+	var _lit := 0.0
 	func _init(h: Hud) -> void:
 		hud = h
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 	func _ready() -> void:
 		set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-		offset_left = -440
-		offset_right = -58
-		offset_top = 44
-		offset_bottom = 380
+		offset_left = -346
+		offset_right = -26
+		offset_top = 10
+		offset_bottom = 460
+		_rose = UiKit.Rosace.new(250.0)
+		_rose.position = C - Vector2(125, 125)
+		_rose.pivot_offset = Vector2(125, 125)
+		_rose.show_behind_parent = true
+		_rose.put(&"heart", 0.0)
+		_rose.put(&"ghost", 0.07)
+		_rose.put(&"tinted", 0.72)
+		add_child(_rose)
+		modulate.a = 0.0
 		hud.player.combat.combo_changed.connect(func(n: int) -> void:
 			if n > 0:
 				shown_hits = n
@@ -198,47 +241,60 @@ class StylePanel extends Control:
 		Game.rank_up.connect(func(r: int) -> void:
 			rank_punch = 1.0
 			last_rank = r
-			Sfx.play(&"rank", null, 0.0, 0.86 + 0.07 * r))
+			Sfx.play(&"rank", null, 0.0, TUNE[r]))
 	func _process(d: float) -> void:
 		var real := d / maxf(Engine.time_scale, 0.01)
 		punch = maxf(0.0, punch - real * 6.5)
 		rank_punch = maxf(0.0, rank_punch - real * 2.4)
 		var on := hud.player.combat.combo_hits > 0 or Game.style > 0.05
 		alpha = move_toward(alpha, 1.0 if on else 0.0, real * (9.0 if on else 2.2))
+		modulate.a = alpha
+		visible = alpha > 0.0
+		if not visible: return
+		var r := int(Game.style)
+		var q := 1.0 if r >= 7 else fposmod(Game.style, 1.0)
+		_lit = lerpf(0.0 if q < _lit - 0.5 else _lit, q, 1.0 - exp(-12.0 * real))
+		var p := rank_punch * rank_punch
+		_rose.put(&"progress", _lit)
+		_rose.put(&"tint", Game.RANK_COLORS[mini(r + 1, 7)])
+		_rose.put(&"power", 1.0 + 1.6 * p + 0.45 * Sfx.pulse())
+		_rose.scale = Vector2.ONE * (1.0 + 0.10 * p)
 		queue_redraw()
-	func _right(f: Font, y: float, t: String, s: int, c: Color, k := 1.0) -> float:
-		var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, s).x
-		draw_set_transform(Vector2(size.x, y), 0.0, Vector2(k, k))
-		draw_string_outline(f, Vector2(-w, 0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, s, 8, Color(0, 0, 0, 0.45 * c.a))
-		draw_string(f, Vector2(-w, 0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, s, c)
+	func _text(f: Font, at: Vector2, t: String, s: int, c: Color, k := 1.0, tilt := 0.0) -> void:
+		draw_set_transform(at, tilt, Vector2(k, k))
+		draw_string_outline(f, Vector2.ZERO, t, HORIZONTAL_ALIGNMENT_LEFT, -1, s, maxi(6, s / 9), Color(0.02, 0.008, 0.012, 0.72))
+		draw_string(f, Vector2.ZERO, t, HORIZONTAL_ALIGNMENT_LEFT, -1, s, c)
 		draw_set_transform(Vector2.ZERO)
-		return w * k
 	func _draw() -> void:
-		if alpha <= 0.0: return
 		var k := hud.player.combat
 		var im := UiKit.font("impact")
-		if k.combo_hits > 0:
-			var sc := 1.0 + 0.32 * punch * punch
-			var w := _right(im, 92, "HITS", 40, Color(UiKit.CRIMSON_HOT, alpha))
-			draw_set_transform(Vector2(size.x - w - 14.0, 92), -0.03, Vector2(sc, sc))
-			var t := str(shown_hits)
-			var tw := im.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 112).x
-			draw_string_outline(im, Vector2(-tw, 0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 112, 10, Color(0, 0, 0, 0.45 * alpha))
-			draw_string(im, Vector2(-tw, 0), t, HORIZONTAL_ALIGNMENT_LEFT, -1, 112, Color(UiKit.IVORY.lerp(Color.WHITE, punch), alpha))
-			draw_set_transform(Vector2.ZERO)
-			var f := clampf(k.combo_timer / Combat.COMBO_WINDOW, 0.0, 1.0)
-			draw_rect(Rect2(size.x - 230, 112, 230, 4), Color(1, 1, 1, 0.14 * alpha))
-			draw_rect(Rect2(size.x - 230 * f, 112, 230 * f, 4), Color(UiKit.CRIMSON_HOT, alpha))
 		var r := int(Game.style)
-		if r <= 0: return
-		var c := Color(Game.RANK_COLORS[r], alpha)
-		var p := rank_punch * rank_punch
-		var w2 := _right(UiKit.font("title900"), 222, Game.RANKS[r], 100, c.lerp(Color(1, 1, 1, alpha), p), 1.0 + 0.7 * p)
-		_right(UiKit.font("caps"), 256, String(Game.RANK_WORDS[r]).to_upper(), 23, Color(UiKit.TEXT, alpha))
-		var q := 1.0 if r >= 7 else fposmod(Game.style, 1.0)
-		draw_rect(Rect2(size.x - 170, 268, 170, 3), Color(1, 1, 1, 0.14 * alpha))
-		draw_rect(Rect2(size.x - 170 * q, 268, 170 * q, 3), c)
-		if p > 0.02: draw_line(Vector2(size.x - w2 - 120.0 * p, 188), Vector2(size.x + 40.0, 176), Color(c, p), 3.0 * p, true)
+		UiKit.draw_shade(self, Rect2(-80, 212, 480, 270))
+		if r > 0:
+			var c: Color = Game.RANK_COLORS[r]
+			var p := rank_punch * rank_punch
+			var black := UiKit.font("title900")
+			var s: int = [126, 86, 64][maxi(0, r - 5)]
+			var w := black.get_string_size(Game.RANKS[r], HORIZONTAL_ALIGNMENT_LEFT, -1, s).x
+			var z := 1.0 + 0.75 * p
+			_text(black, C + Vector2(-w * 0.5, s * 0.325) * z, Game.RANKS[r], s, c.lerp(Color.WHITE, 0.15 + 0.85 * p), z)
+			var word := UiKit.font("title700")
+			var ww := word.get_string_size(Game.RANK_WORDS[r], HORIZONTAL_ALIGNMENT_LEFT, -1, 33).x
+			_text(word, Vector2(C.x - ww * 0.5, 300), Game.RANK_WORDS[r], 33, c.lerp(UiKit.IVORY, 0.45))
+		if k.combo_hits <= 0: return
+		var t := str(shown_hits)
+		var tw := im.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, 98).x
+		var hw := im.get_string_size("HITS", HORIZONTAL_ALIGNMENT_LEFT, -1, 40).x
+		var x := C.x - (tw + 12.0 + hw) * 0.5
+		var sc := 1.0 + 0.30 * punch * punch
+		_text(im, Vector2(x + tw * (1.0 - sc) * 0.5, 392.0 + 34.0 * (sc - 1.0)), t, 98, UiKit.IVORY.lerp(Color.WHITE, punch), sc, -0.03)
+		_text(im, Vector2(x + tw + 12.0, 390), "HITS", 40, UiKit.CRIMSON_HOT)
+		var f := clampf(k.combo_timer / Combat.COMBO_WINDOW, 0.0, 1.0)
+		var m := Vector2(C.x, 420)
+		for s: float in [-1.0, 1.0]:
+			UiKit.draw_fade(self, m + Vector2(14.0 * s, 0), m + Vector2(140.0 * s, 0), Color(UiKit.GOLD, 0.45), 1.4)
+			if f > 0.01: draw_colored_polygon(PackedVector2Array([m + Vector2(12.0 * s, -3.2), m + Vector2((12.0 + 118.0 * f) * s, 0), m + Vector2(12.0 * s, 3.2)]), UiKit.CRIMSON_HOT)
+		draw_texture_rect(UiKit.art("gem_on"), Rect2(m - Vector2(20, 20), Vector2(40, 40)), false)
 
 # =====================================================================================
 class WeaponPanel extends Control:
@@ -250,10 +306,10 @@ class WeaponPanel extends Control:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 	func _ready() -> void:
 		set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT)
-		offset_left = 58
-		offset_right = 460
-		offset_top = -172
-		offset_bottom = -44
+		offset_left = 30
+		offset_right = 470
+		offset_top = -178
+		offset_bottom = -28
 		for w: WeaponData in hud.player.weapons.values():
 			var p := "res://assets/ui/weapons/%s.png" % w.mesh_name
 			if ResourceLoader.exists(p): tex[w.id] = load(p)
@@ -263,13 +319,14 @@ class WeaponPanel extends Control:
 		queue_redraw()
 	func _draw() -> void:
 		var w := hud.player.weapon
+		draw_texture_rect(UiKit.art("plaque"), Rect2(0, 0, 110, 150), false)
 		if tex.has(w.id):
 			var t: Texture2D = tex[w.id]
-			var h := 62.0
-			draw_texture_rect(t, Rect2(-8 - 24.0 * pop, 0, h * t.get_width() / t.get_height(), h), false, Color(1, 1, 1, 0.92))
-		draw_string(UiKit.font("title700"), Vector2(0, 88), w.display_name, HORIZONTAL_ALIGNMENT_LEFT, -1, 25, UiKit.IVORY)
-		draw_line(Vector2(0, 97), Vector2(170, 97), Color(UiKit.CRIMSON, 0.8), 1.5)
-		draw_string(UiKit.font("caps"), Vector2(0, 118), hud.player.state_label(), HORIZONTAL_ALIGNMENT_LEFT, -1, 19, UiKit.MUTED)
+			var h := 60.0
+			draw_texture_rect(t, Rect2(86 - 24.0 * pop, 8, h * t.get_width() / t.get_height(), h), false, Color(1, 1, 1, 0.94))
+		for o: Array in [["title700", 104, 31, w.display_name, UiKit.IVORY], ["caps", 130, 19, hud.player.state_label(), UiKit.GOLD]]:
+			draw_string_outline(UiKit.font(o[0]), Vector2(90, o[1]), o[3], HORIZONTAL_ALIGNMENT_LEFT, -1, o[2], 6, Color(0, 0, 0, 0.5))
+			draw_string(UiKit.font(o[0]), Vector2(90, o[1]), o[3], HORIZONTAL_ALIGNMENT_LEFT, -1, o[2], o[4])
 
 # =====================================================================================
 ## Janela do golpe iniciador depois da esquiva.
@@ -296,8 +353,9 @@ class StarterHint extends Control:
 		draw_polyline(PackedVector2Array([Vector2(2, -16), Vector2(9, -10), Vector2(2, -4)]), Color(UiKit.MOON, a), 2.2, true)
 		draw_line(Vector2(-9, -10), Vector2(8, -10), Color(UiKit.MOON, a), 2.2, true)
 		var k := hud.player.dash_window / hud.player.dash_attack_window_time
-		draw_rect(Rect2(-60, 12, 120, 3), Color(1, 1, 1, 0.14 * a))
-		draw_rect(Rect2(-60 * k, 12, 120 * k, 3), Color(UiKit.MOON, a))
+		for s: float in [-1.0, 1.0]:
+			UiKit.draw_fade(self, Vector2(0, 14), Vector2(74.0 * s, 14), Color(UiKit.GOLD, 0.5 * a), 1.3)
+			draw_colored_polygon(PackedVector2Array([Vector2(0, 11.5), Vector2(66.0 * k * s + 0.1 * s, 14), Vector2(0, 16.5)]), Color(UiKit.MOON, a))
 
 # =====================================================================================
 class Training extends Control:
@@ -306,7 +364,7 @@ class Training extends Control:
 	var rows: Array[Dictionary] = []          ## {id, text, k (0..1 concluida), y}
 	func _init() -> void: mouse_filter = Control.MOUSE_FILTER_IGNORE
 	func _ready() -> void:
-		position = Vector2(58, 48)
+		position = Vector2(48, 40)
 		Game.task_done.connect(_on_done)
 		Game.state_changed.connect(func(s: int) -> void:
 			if s == Game.State.PLAYING and Game.done.is_empty(): _fill(true))
@@ -341,31 +399,32 @@ class Training extends Control:
 	func _draw() -> void:
 		var n := Game.done.size()
 		var total := Game.TASKS.size()
-		var caps := UiKit.font("caps")
 		var f := UiKit.font("body")
-		var b := UiKit.font("bold")
 		if rows.is_empty(): return
-		draw_string_outline(caps, Vector2(0, 20), "TREINO", HORIZONTAL_ALIGNMENT_LEFT, -1, 21, 6, Color(0, 0, 0, 0.4))
-		draw_string(caps, Vector2(0, 20), "TREINO", HORIZONTAL_ALIGNMENT_LEFT, -1, 21, UiKit.CRIMSON_HOT)
-		draw_string(b, Vector2(104, 20), "%d/%d" % [n, total], HORIZONTAL_ALIGNMENT_LEFT, -1, 21, UiKit.MUTED)
-		draw_line(Vector2(0, 31), Vector2(250, 31), Color(1, 1, 1, 0.14), 1.0)
-		draw_line(Vector2(0, 31), Vector2(250.0 * n / total, 31), UiKit.CRIMSON, 2.0)
+		UiKit.draw_shade(self, Rect2(-210, -150, 820, 470))
+		var head := UiKit.font("title700")
+		draw_string_outline(head, Vector2(0, 26), "Treino", HORIZONTAL_ALIGNMENT_LEFT, -1, 36, 7, Color(0, 0, 0, 0.5))
+		draw_string(head, Vector2(0, 26), "Treino", HORIZONTAL_ALIGNMENT_LEFT, -1, 36, UiKit.IVORY)
+		var hx := head.get_string_size("Treino", HORIZONTAL_ALIGNMENT_LEFT, -1, 36).x + 16.0
+		draw_string_outline(UiKit.font("impact"), Vector2(hx, 26), "%d/%d" % [n, total], HORIZONTAL_ALIGNMENT_LEFT, -1, 25, 6, Color(0, 0, 0, 0.5))
+		draw_string(UiKit.font("impact"), Vector2(hx, 26), "%d/%d" % [n, total], HORIZONTAL_ALIGNMENT_LEFT, -1, 25, UiKit.GOLD)
+		UiKit.draw_fade(self, Vector2(0, 42), Vector2(330, 42), Color(UiKit.GOLD, 0.55), 1.4)
+		var px := 300.0 * n / total
+		if n > 0: draw_colored_polygon(PackedVector2Array([Vector2(0, 40), Vector2(px, 41), Vector2(px, 43), Vector2(0, 44)]), UiKit.CRIMSON_HOT)
+		draw_texture_rect(UiKit.art("gem_on"), Rect2(px - 13.0, 29, 26, 26), false)
 		for r in rows:
-			var y := 62.0 + float(r.y) * 34.0
+			var y := 78.0 + float(r.y) * 36.0
 			var done: bool = r.k > 0.0
-			var c := Color(Color("7dffc0") if done else UiKit.TEXT, r.a)
-			var p := Vector2(8, y - 8)
-			var dm := PackedVector2Array([p + Vector2(0, -6), p + Vector2(6, 0), p + Vector2(0, 6), p + Vector2(-6, 0), p + Vector2(0, -6)])
-			if done: draw_colored_polygon(dm.slice(0, 4), c)
-			else: draw_polyline(dm, Color(UiKit.MUTED, r.a), 1.4, true)
-			draw_string_outline(f, Vector2(26, y), r.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 25, 6, Color(0, 0, 0, 0.45 * r.a))
-			draw_string(f, Vector2(26, y), r.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 25, c)
-			var x := 26.0 + f.get_string_size(r.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 25).x + 12.0
+			var c := Color(UiKit.MOSS if done else UiKit.TEXT, r.a)
+			draw_texture_rect(UiKit.art("gem_on" if done else "gem_off"), Rect2(-3, y - 21, 26, 26), false, Color(1, 1, 1, r.a))
+			draw_string_outline(f, Vector2(30, y), r.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, 6, Color(0, 0, 0, 0.5 * r.a))
+			draw_string(f, Vector2(30, y), r.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 26, c)
+			var x := 30.0 + f.get_string_size(r.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 26).x + 12.0
 			for a: StringName in KEYS[r.id]:
 				var t := Settings.key_label(a)
 				var w := UiKit.key_width(t, 19)
-				UiKit.draw_key(self, Rect2(x, y - 21, w, 26), t, 19, r.a)
+				UiKit.draw_key(self, Rect2(x, y - 21, w, 27), t, 19, r.a)
 				x += w + 6.0
 			if done:
 				var k := clampf(r.k / 0.25, 0.0, 1.0)
-				draw_line(Vector2(22, y - 8), Vector2(22 + (x - 30) * k, y - 8), Color(c, 0.8 * r.a), 1.6)
+				draw_line(Vector2(26, y - 8), Vector2(26 + (x - 34) * k, y - 8), Color(c, 0.8 * r.a), 1.6)

@@ -115,7 +115,7 @@ func start_game(instant := false) -> void:
 	if instant: camera.snap()
 	Game.set_state(Game.State.PLAYING)
 	player.control_enabled = true
-	Sfx.music(&"calm", 2.0)
+	Sfx.music(&"combo", 2.0)
 
 func pause() -> void:
 	if Game.state != Game.State.PLAYING: return
@@ -180,6 +180,7 @@ func restart() -> void:
 	camera.yaw = player.yaw
 	camera.snap()
 	for d in dummies: d.restore()
+	Sfx.relax()
 	Game.state_changed.emit(Game.state)
 
 func quit() -> void:

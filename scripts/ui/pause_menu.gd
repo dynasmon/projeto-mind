@@ -25,8 +25,8 @@ func _ready() -> void:
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	v.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	h.add_child(v)
-	v.add_child(UiKit.label("Pausa", 64, UiKit.IVORY, "title700"))
-	v.add_child(UiKit.Rule.new(34))
+	v.add_child(UiKit.label("Pausa", 104, UiKit.IVORY, "logo"))
+	v.add_child(UiKit.Rule.new(56))
 	for it: Array in [["Continuar", resume], ["Opções", options], ["Reiniciar treino", restart], ["Menu principal", to_menu], ["Sair do jogo", quit]]:
 		var b := UiKit.Item.new(it[0])
 		b.pressed.connect((it[1] as Signal).emit)
@@ -36,14 +36,14 @@ func _ready() -> void:
 	v.add_child(UiKit.space(26))
 	var k: Combat = Game.main.player.combat
 	var st := UiKit.hbox(38)
-	for it: Array in [["TEMPO", "%d:%02d" % [int(Game.play_time) / 60, int(Game.play_time) % 60]], ["DANO", str(Game.damage_total)], ["MAIOR COMBO", str(k.best_combo)], ["ESTILO", Game.RANKS[Game.best_rank] if Game.best_rank > 0 else "—"], ["BONECOS", str(Game.kills)]]:
+	for it: Array in [["Tempo", "%d:%02d" % [int(Game.play_time) / 60, int(Game.play_time) % 60]], ["Dano", str(Game.damage_total)], ["Maior combo", str(k.best_combo)], ["Estilo", Game.RANKS[Game.best_rank] if Game.best_rank > 0 else "—"], ["Bonecos", str(Game.kills)]]:
 		var col := UiKit.vbox(0)
-		col.add_child(UiKit.label(it[0], 18, UiKit.MUTED, "caps"))
-		col.add_child(UiKit.label(it[1], 32, UiKit.IVORY, "impact"))
+		col.add_child(UiKit.label(it[0], 24, UiKit.GOLD, "title500"))
+		col.add_child(UiKit.label(it[1], 35, UiKit.IVORY, "title900" if it[0] == "Estilo" else "impact"))
 		st.add_child(col)
 	v.add_child(st)
 	var c := PanelContainer.new()
-	c.add_theme_stylebox_override("panel", UiKit.panel_box(0.72, 38))
+	c.add_theme_stylebox_override("panel", UiKit.panel_box(0.80, 54, true))
 	c.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	h.add_child(c)
 	c.add_child(ControlSheet.new())
@@ -78,13 +78,13 @@ class ControlSheet extends VBoxContainer:
 			if k in [&"dispositivo", &"controles"]: _build())
 	func _build() -> void:
 		for c in get_children(): c.queue_free()
-		add_child(UiKit.label("CONTROLES", 23, UiKit.CRIMSON_HOT, "caps"))
-		add_child(UiKit.space(6))
+		add_child(UiKit.label("Controles", 40, UiKit.IVORY, "title700", HORIZONTAL_ALIGNMENT_CENTER))
+		add_child(UiKit.space(4))
 		var pad := Settings.last_input_pad
 		for r: Array in ROWS:
 			var h := UiKit.hbox(8)
 			h.custom_minimum_size = Vector2(560, 34)
-			var l := UiKit.label(r[0], 25)
+			var l := UiKit.label(r[0], 26)
 			l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			h.add_child(l)
 			if r[2] == "roda": h.add_child(KeyCap.new("← →" if pad else "RODA"))
@@ -97,5 +97,5 @@ class KeyCap extends Control:
 	var text := ""
 	func _init(t: String) -> void:
 		text = t
-		custom_minimum_size = Vector2(UiKit.key_width(t, 21, 34.0, 20.0), 32)
+		custom_minimum_size = Vector2(UiKit.key_width(t, 21, 34.0, 22.0), 33)
 	func _draw() -> void: UiKit.draw_key(self, Rect2(Vector2.ZERO, size), text, 21)
